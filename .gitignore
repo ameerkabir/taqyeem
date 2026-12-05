@@ -5,3 +5,4 @@ tmp/
 .wrangler/
 dist/
 .dev.vars*
+design-lab
