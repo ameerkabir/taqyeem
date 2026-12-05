@@ -1,9 +1,16 @@
 name: Deploy
 
 # Every merge (push) to main ships the Worker. No approval step.
-# Database migrations are NOT run here; see migrate.yml.
+# Database migrations are NOT run here; see migrate.yml. Deploy refuses to ship
+# while the remote D1 has unapplied migrations, and re-runs automatically after
+# an approved migration run on main succeeds, so code never goes live before
+# the schema it needs.
 on:
   push:
+    branches: [main]
+  workflow_run:
+    workflows: ["Migrate D1 (remote)"]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -20,8 +27,12 @@ jobs:
     name: Check and deploy Worker
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # After a migration run, only deploy if it actually succeeded.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     env:
-      CLOUDFLARE_API_TOKEN_TA: ${{ secrets.CLOUDFLARE_API_TOKEN_TA }}
+      # Wrangler only reads CLOUDFLARE_API_TOKEN; the repo secret is named
+      # CLOUDFLARE_API_TOKEN_TA.
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_TA }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       WRANGLER_SEND_METRICS: "false"
     steps:
@@ -34,4 +45,6 @@ jobs:
       # Same gate as ci.yml, so a broken commit on main is never shipped.
       - run: npm run typecheck
       - run: npm test
+      - name: Refuse to deploy ahead of pending D1 migrations
+        run: npm run db:migrations:check:remote
       - run: npm run deploy

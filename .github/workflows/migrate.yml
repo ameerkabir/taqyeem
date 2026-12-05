@@ -23,7 +23,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  CLOUDFLARE_API_TOKEN_TA: ${{ secrets.CLOUDFLARE_API_TOKEN_TA }}
+  # Wrangler only reads CLOUDFLARE_API_TOKEN; the repo secret is named
+  # CLOUDFLARE_API_TOKEN_TA.
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_TA }}
   CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
   WRANGLER_SEND_METRICS: "false"
 
@@ -32,7 +34,29 @@ jobs:
     name: List pending migrations
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      # Read the production-db environment's protection rules.
+      actions: read
     steps:
+      # GitHub silently creates a referenced environment with no protection, so
+      # an unconfigured production-db would let `apply` run unapproved.
+      # Fail closed unless it exists and requires a reviewer.
+      - name: Require reviewer approval on production-db
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          rules="$(gh api "repos/${GITHUB_REPOSITORY}/environments/production-db" \
+            --jq '[.protection_rules[]? | select(.type == "required_reviewers")] | length')" || {
+            echo "::error::Environment production-db is missing. Create it with required reviewers before migrating."
+            exit 1
+          }
+          if [ "$rules" -lt 1 ]; then
+            echo "::error::Environment production-db has no required reviewers. Add one before migrating."
+            exit 1
+          fi
+          echo "production-db requires reviewer approval."
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
