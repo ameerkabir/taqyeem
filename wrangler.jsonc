@@ -21,6 +21,6 @@
     },
   ],
   "vars": {
-    "APP_ENV": "productation",
+    "APP_ENV": "production",
   },
 }

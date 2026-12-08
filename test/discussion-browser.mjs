@@ -77,6 +77,8 @@ try {
       if (!enhanced) {
         return click(page, button);
       }
+      // A click before hydration would submit the form the plain way.
+      await page.locator('.workspace[data-enhanced="true"]').waitFor();
       const response = page.waitForResponse(
         (r) => r.url().endsWith("/commands") && r.request().method() === "POST",
       );

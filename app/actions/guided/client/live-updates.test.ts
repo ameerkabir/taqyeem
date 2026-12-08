@@ -14,7 +14,7 @@ function setup() {
   let controller = new AbortController();
   let revisions: number[] = [];
   let reconnects = 0;
-  startLiveUpdates(
+  let reconnectNow = startLiveUpdates(
     controller.signal,
     "ws://localhost/boards/abc/live",
     {
@@ -38,7 +38,7 @@ function setup() {
   let send = (data: string) => {
     latest().dispatchEvent(new MessageEvent("message", { data }));
   };
-  return { sockets, latest, controller, revisions, reconnects: () => reconnects, emit, send };
+  return { reconnectNow, sockets, latest, controller, revisions, reconnects: () => reconnects, emit, send };
 }
 
 describe("live updates", () => {
@@ -82,6 +82,18 @@ describe("live updates", () => {
     let before = f.sockets.length;
     timers.advance(1_000);
     assert.equal(f.sockets.length, before + 1);
+  });
+
+  it("retries at once on request, but only while a retry is waiting", (t) => {
+    let timers = t.useFakeTimers();
+    let f = setup();
+    f.reconnectNow();
+    assert.equal(f.sockets.length, 1);
+    f.emit("close");
+    f.reconnectNow();
+    assert.equal(f.sockets.length, 2);
+    timers.advance(60_000);
+    assert.equal(f.sockets.length, 2);
   });
 
   it("closes the socket and stops retrying when the component goes away", (t) => {

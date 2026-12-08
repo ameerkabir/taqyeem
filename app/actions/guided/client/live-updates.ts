@@ -11,6 +11,8 @@ interface LiveHandlers {
 /**
  * Keeps one socket to the board open until `signal` aborts. A dropped socket is
  * reopened after 1s, then 2s, 4s and so on up to 30s.
+ *
+ * Returns a function that skips the wait when a retry is pending.
  */
 export function startLiveUpdates(
   signal: AbortSignal,
@@ -19,9 +21,9 @@ export function startLiveUpdates(
   createSocket: (url: string) => WebSocket = (address) => {
     return new WebSocket(address);
   },
-): void {
+): () => void {
   if (signal.aborted) {
-    return;
+    return () => {};
   }
   let socket: WebSocket;
   let retry: ReturnType<typeof setTimeout> | undefined;
@@ -29,6 +31,7 @@ export function startLiveUpdates(
   let dropped = false;
 
   function connect() {
+    retry = undefined;
     socket = createSocket(url);
     socket.addEventListener(
       "open",
@@ -76,4 +79,11 @@ export function startLiveUpdates(
     { once: true },
   );
   connect();
+  return () => {
+    if (retry === undefined || signal.aborted) {
+      return;
+    }
+    clearTimeout(retry);
+    connect();
+  };
 }

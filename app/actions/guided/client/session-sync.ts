@@ -6,6 +6,14 @@ import { startLiveUpdates } from "./live-updates.ts";
 import { startPolling } from "./page-lifecycle.ts";
 import { translatorFor, type WorkspaceContext } from "./workspace-state.ts";
 
+/** The server answered, so drop the "connection interrupted" notice. */
+function clearInterrupted(context: WorkspaceContext): void {
+  if (context.state.status === translatorFor(context).t("guided.reconnecting")) {
+    context.state.status = "";
+    context.update();
+  }
+}
+
 /**
  * Asks for the session with an ETag of the current revision and adopts a newer one.
  * @param announce Show "updated" even when nothing changed (after reconnecting).
@@ -30,6 +38,7 @@ export async function refreshSession(
       },
     );
     if (response.status === 304) {
+      clearInterrupted(context);
       return;
     }
     if (isNotMemberResponse(response)) {
@@ -43,6 +52,7 @@ export async function refreshSession(
       throw new Error();
     }
     let next: ViewerPayload = await response.json();
+    clearInterrupted(context);
     if (!state.pending && next.revision >= state.data.revision) {
       let changed = next.revision !== state.data.revision;
       state.data = next;
@@ -75,7 +85,7 @@ export function startSync(context: WorkspaceContext): void {
     location.href,
   );
   liveUrl.protocol = location.protocol === "https:" ? "wss:" : "ws:";
-  startLiveUpdates(signal, liveUrl.href, {
+  let reconnectNow = startLiveUpdates(signal, liveUrl.href, {
     onRevision(revision) {
       if (revision > state.data.revision && !state.pending && !state.needsJoin) {
         void refreshSession(context);
@@ -87,4 +97,19 @@ export function startSync(context: WorkspaceContext): void {
       }
     },
   });
+  // Phones drop sockets in the background, so don't wait out the retry delay.
+  window.addEventListener("online", reconnectNow, { signal });
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (document.visibilityState !== "visible") {
+        return;
+      }
+      reconnectNow();
+      if (!state.pending && !state.needsJoin) {
+        void refreshSession(context);
+      }
+    },
+    { signal },
+  );
 }

@@ -59,6 +59,22 @@ describe("session refresh", () => {
     assert.equal(f.updates(), 0);
   });
 
+  it("clears the interrupted notice once the server answers again", async (t) => {
+    let online = false;
+    t.mock.method(globalThis, "fetch", async () => {
+      if (!online) {
+        throw new TypeError("offline");
+      }
+      return new Response(null, { status: 304 });
+    });
+    let f = setup();
+    await refreshSession(f.context);
+    assert.ok(f.context.state.status);
+    online = true;
+    await refreshSession(f.context);
+    assert.equal(f.context.state.status, "");
+  });
+
   it("keeps the current data while a command is pending", async (t) => {
     t.mock.method(globalThis, "fetch", async () => {
       return Response.json(payload(4));
