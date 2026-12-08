@@ -4,6 +4,7 @@ import type { Card } from "../data/board.ts";
 import { createFakeBoardModels } from "./fake-boards.ts";
 import { createFakeBoardStore } from "./fake-board-store.ts";
 import { runBoardModelsContract } from "./board-models-contract.ts";
+import { MAX_CARDS } from "../data/limits.ts";
 
 function card(time: number): Card {
   return {
@@ -63,20 +64,20 @@ describe("in-memory card rate limit", () => {
     let original = card(time);
     let submissionId = crypto.randomUUID();
     await first.createCard(original, submissionId);
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < MAX_CARDS - 1; i++) {
       assert.ok((await first.createCard(card(time), crypto.randomUUID())).ok);
     }
     assert.ok((await second.createCard(original, submissionId)).ok);
     let blocked = await second.createCard(card(time), crypto.randomUUID());
     assert.ok(!blocked.ok);
     assert.equal(blocked.retryAfter, 60);
-    assert.equal(store.cards.length, 5);
+    assert.equal(store.cards.length, MAX_CARDS);
   });
 
   it("rounds the retry delay up and releases allowance at the exact boundary", async () => {
     let time = Date.now();
     let store = createFakeBoardStore({
-      cards: Array.from({ length: 5 }, () => card(time - 58_500)),
+      cards: Array.from({ length: MAX_CARDS }, () => card(time - 58_500)),
       submissions: new Map<string, Card>(), votes: new Map<string, Set<string>>(),
     });
     let models = createFakeBoardModels(store, () => time);
@@ -86,7 +87,7 @@ describe("in-memory card rate limit", () => {
     assert.equal(blocked.retryAfter, 2);
     time += 1500;
     assert.ok((await models.createCard(card(time), submissionId)).ok);
-    assert.equal(store.cards.length, 6);
+    assert.equal(store.cards.length, MAX_CARDS + 1);
   });
 });
 
