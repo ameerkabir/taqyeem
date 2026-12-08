@@ -120,6 +120,16 @@ export const commandController = createAction(routes.sessionCommand, {
         { status: error.status },
       );
     }
+
+    // Already committed: don't delay or fail the response.
+    context.waitUntil(
+      context.boardEvents
+        .changed(context.board.id, view!.revision)
+        .catch((error) => {
+          console.error(error);
+        }),
+    );
+
     if (context.request.headers.get("Accept")?.includes("application/json")) {
       // commandSession returns the committed view; reading it again would only repeat work.
       return Response.json(viewerPayload(view!, context.member.id), {

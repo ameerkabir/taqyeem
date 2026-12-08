@@ -2,6 +2,7 @@
 import { routes } from "../../../routes.ts";
 import type { ViewerPayload } from "../payload.ts";
 import { isNotMemberResponse } from "./command-outcome.ts";
+import { startLiveUpdates } from "./live-updates.ts";
 import { startPolling } from "./page-lifecycle.ts";
 import { translatorFor, type WorkspaceContext } from "./workspace-state.ts";
 
@@ -58,7 +59,7 @@ export async function refreshSession(
   }
 }
 
-/** Starts polling for other people's changes. */
+/** Starts polling, plus the live socket that asks for a refresh sooner. */
 export function startSync(context: WorkspaceContext): void {
   let { state, signal } = context;
   startPolling(
@@ -69,4 +70,21 @@ export function startSync(context: WorkspaceContext): void {
       !state.needsJoin &&
       document.visibilityState === "visible",
   );
+  let liveUrl = new URL(
+    `${routes.board.href({ boardId: state.data.board.id })}/live`,
+    location.href,
+  );
+  liveUrl.protocol = location.protocol === "https:" ? "wss:" : "ws:";
+  startLiveUpdates(signal, liveUrl.href, {
+    onRevision(revision) {
+      if (revision > state.data.revision && !state.pending && !state.needsJoin) {
+        void refreshSession(context);
+      }
+    },
+    onReconnect() {
+      if (!state.pending && !state.needsJoin) {
+        void refreshSession(context, true);
+      }
+    },
+  });
 }

@@ -6,6 +6,7 @@ import type { BoardModels } from "../../models/board-models.ts";
 import type { Board, Member } from "../../data/board.ts";
 import type { Translator } from "../../i18n/translator.ts";
 import { routes } from "../../routes.ts";
+import { announceBoard } from "../announce-board.ts";
 import { boardMemberSessionKey } from "../../sessions.ts";
 import { JoinPage } from "./page.tsx";
 import { parseJoinForm, readJoinValues } from "./schema.ts";
@@ -126,6 +127,7 @@ export default createController(routes.joinBoard, {
       // Same as creating a board: a new identity gets a fresh session id.
       context.session.regenerateId(true);
       context.session.set(boardMemberSessionKey(board.id), result.member.id);
+      announceBoard(context, board.id);
       return toBoard(board.id, section);
     },
   },

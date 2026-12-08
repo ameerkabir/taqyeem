@@ -3,6 +3,7 @@ import { isCollectLock } from "../../models/guided/errors.ts";
 import { createController } from "remix/router";
 import { redirect } from "remix/response/redirect";
 import { routes } from "../../routes.ts";
+import { announceBoard } from "../announce-board.ts";
 import { loadBoard } from "../../middleware/board.ts";
 import { requireBoardMember } from "../../middleware/board-member.ts";
 import { cardAccessError, cardManagementError } from "../card-access.tsx";
@@ -139,6 +140,7 @@ export default createController(routes.editCard, {
           404,
         );
       }
+      announceBoard(context, board.id);
       return redirect(
         `${routes.board.href({ boardId: board.id })}?section=${encodeURIComponent(updated.categoryId)}`,
         303,
