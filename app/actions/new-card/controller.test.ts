@@ -11,6 +11,7 @@ import { render } from "remix/middleware/render";
 import boardController from "../board/controller.tsx";
 import boardCardsController from "../board-cards/controller.tsx";
 import newCardController from "./controller.tsx";
+import { MAX_CARDS } from "../../data/limits.ts";
 import { routes } from "../../routes.ts";
 import { board, type Card } from "../../test/fake-board.ts";
 import type { BoardModels } from "../../models/board-models.ts";
@@ -348,9 +349,9 @@ describe("new card rate limit", () => {
     };
   }
 
-  it("allows five new cards and rejects the sixth without saving it", async () => {
+  it("allows MAX_CARDS new cards and rejects the next without saving it", async () => {
     let app = await setup();
-    for (let count = 0; count < 5; count++) {
+    for (let count = 0; count < MAX_CARDS; count++) {
       assert.equal((await app.submit()).status, 303);
     }
     let response = await app.submit();
@@ -362,7 +363,7 @@ describe("new card rate limit", () => {
     let retryAfter = Number(response.headers.get("Retry-After"));
     assert.ok(retryAfter >= 1 && retryAfter <= 60);
     assert.equal(response.headers.get("Location"), null);
-    assert.equal(app.saved.length, 5);
+    assert.equal(app.saved.length, MAX_CARDS);
   });
 
   it("accepts retries at the limit without consuming another allowance", async () => {
@@ -370,11 +371,11 @@ describe("new card rate limit", () => {
     let original = validForm();
     assert.equal((await app.submit(original)).status, 303);
     assert.equal((await app.submit(original)).status, 303);
-    for (let count = 0; count < 4; count++) {
+    for (let count = 0; count < MAX_CARDS - 1; count++) {
       assert.equal((await app.submit()).status, 303);
     }
     assert.equal((await app.submit(original)).status, 303);
-    assert.equal(app.saved.length, 5);
+    assert.equal(app.saved.length, MAX_CARDS);
     assert.equal((await app.submit()).status, 429);
   });
 
@@ -383,17 +384,17 @@ describe("new card rate limit", () => {
     let app = await setup({}, () => time);
     // Only the oldest card expires after one second.
     app.saved.push(seedCard(time - 59_000));
-    app.saved.push(...Array.from({ length: 4 }, () => seedCard(time - 10_000)));
+    app.saved.push(...Array.from({ length: MAX_CARDS - 1 }, () => seedCard(time - 10_000)));
     let data = validForm();
     let rejected = await app.submit(data);
     assert.equal(rejected.status, 429);
     assert.equal(rejected.headers.get("Retry-After"), "1");
-    assert.equal(app.saved.length, 5);
+    assert.equal(app.saved.length, MAX_CARDS);
 
     time += 1000;
     assert.equal((await app.submit(data)).status, 303);
-    assert.equal(app.saved.length, 6);
-    // The four newer cards plus the just-saved card still occupy the allowance.
+    assert.equal(app.saved.length, MAX_CARDS + 1);
+    // The newer cards plus the just-saved card still occupy the allowance.
     assert.equal((await app.submit()).status, 429);
   });
 
@@ -402,7 +403,7 @@ describe("new card rate limit", () => {
       let time = Date.now();
       let app = await setup({}, () => time);
       app.saved.push(
-        ...Array.from({ length: 5 }, () =>
+        ...Array.from({ length: MAX_CARDS }, () =>
           seedCard(
             time,
             scope === "member" ? "m2" : "m1",
@@ -411,46 +412,46 @@ describe("new card rate limit", () => {
         ),
       );
       assert.equal((await app.submit()).status, 303);
-      assert.equal(app.saved.length, 6);
+      assert.equal(app.saved.length, MAX_CARDS + 1);
     });
   }
 
   it("does not count expired cards", async () => {
     let time = Date.now();
     let app = await setup({}, () => time);
-    app.saved.push(...Array.from({ length: 5 }, () => seedCard(time - 60_000)));
+    app.saved.push(...Array.from({ length: MAX_CARDS }, () => seedCard(time - 60_000)));
     assert.equal((await app.submit()).status, 303);
-    assert.equal(app.saved.length, 6);
+    assert.equal(app.saved.length, MAX_CARDS + 1);
   });
 
   it("does not consume allowance for invalid submissions", async () => {
     let app = await setup();
-    for (let count = 0; count < 6; count++) {
+    for (let count = 0; count <= MAX_CARDS; count++) {
       let data = validForm();
       data.set("text", "");
       assert.equal((await app.submit(data)).status, 400);
     }
-    for (let count = 0; count < 5; count++) {
+    for (let count = 0; count < MAX_CARDS; count++) {
       assert.equal((await app.submit()).status, 303);
     }
-    assert.equal(app.saved.length, 5);
+    assert.equal(app.saved.length, MAX_CARDS);
     assert.equal((await app.submit()).status, 429);
   });
 
   it("enforces the limit when distinct submissions arrive concurrently", async () => {
     let app = await setup();
     let responses = await Promise.all(
-      Array.from({ length: 8 }, () => app.submit()),
+      Array.from({ length: MAX_CARDS + 3 }, () => app.submit()),
     );
     assert.equal(
       responses.filter((response) => response.status === 303).length,
-      5,
+      MAX_CARDS,
     );
     assert.equal(
       responses.filter((response) => response.status === 429).length,
       3,
     );
-    assert.equal(app.saved.length, 5);
+    assert.equal(app.saved.length, MAX_CARDS);
   });
 });
 
@@ -485,7 +486,7 @@ describe("new card error feedback without JavaScript", () => {
 
   it("renders the rate-limit error and preserves every draft field", async () => {
     let app = await setup();
-    for (let count = 0; count < 5; count++) {
+    for (let count = 0; count < MAX_CARDS; count++) {
       assert.equal((await app.submit()).status, 303);
     }
     let data = validForm();
@@ -504,7 +505,7 @@ describe("new card error feedback without JavaScript", () => {
     assert.ok(html.includes(String(data.get("submissionId"))));
     assert.match(html, /value="bad"[^>]*checked/);
     assert.match(html, /name="isAnonymous"[^>]*checked/);
-    assert.equal(app.saved.length, 5);
+    assert.equal(app.saved.length, MAX_CARDS);
   });
 
   it("renders validation errors with the submitted text and a usable form", async () => {

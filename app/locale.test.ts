@@ -6,6 +6,7 @@ import type { Database } from "remix/data-table";
 import { createAppRouter } from "./router.ts";
 import { routes } from "./routes.ts";
 import { serializeLocaleCookie } from "./middleware/locale.ts";
+import { MAX_CARDS } from "./data/limits.ts";
 
 const options = {
   sessionSecret: "test-only-session-secret",
@@ -368,7 +369,7 @@ describe("card forms in English", () => {
     let { router, headers: viewerHeaders } = await app({});
     let status = 0;
     let message = "";
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i <= MAX_CARDS; i++) {
       let response = await router.fetch(
         new Request(origin + "/boards/demo/new", {
           method: "POST",

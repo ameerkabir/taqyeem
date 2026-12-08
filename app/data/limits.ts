@@ -7,5 +7,5 @@ export const MAX_MEMBER_NAME_LENGTH = 60;
 // Mirrored by the CHECK in database/migrations/0003_create_categories.sql; keep in sync.
 export const MAX_CATEGORY_LABEL_LENGTH = 120;
 // Card submission rate limit: at most MAX_CARDS per member per board within WINDOW_MS.
-export const MAX_CARDS = 5;
+export const MAX_CARDS = 10;
 export const WINDOW_MS = 60_000;
