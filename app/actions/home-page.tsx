@@ -19,21 +19,12 @@ export function HomePage(handle: Handle<{ i18n: I18n }>) {
           <section class="home-preview" aria-labelledby="example-title">
             <h2 id="example-title">{t("guided.example")}</h2>
             <div class="note-grid">
-              {[
-                "The release went out with zero rollbacks.",
-                "نحتاج وقتًا أوضح لمراجعة العمل.",
-                "Pairing helped us resolve the blocker.",
-                "Thanks for the thoughtful handover.",
-              ].map((body, i) => (
+              {([0, 1, 2, 3] as const).map((i) => (
                 <article key={i} class="feedback-card" data-tone={i}>
                   <p dir="auto" class="note-body">
-                    {body}
+                    {t(`guided.exampleNote${i}`)}
                   </p>
-                  <footer>
-                    {t(
-                      `guided.exampleCategory${i}` as "guided.exampleCategory0",
-                    )}
-                  </footer>
+                  <footer>{t(`guided.exampleCategory${i}`)}</footer>
                 </article>
               ))}
             </div>

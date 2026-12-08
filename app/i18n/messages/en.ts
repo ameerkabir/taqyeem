@@ -292,6 +292,10 @@ export const en = {
   "guided.homeIntro":
     "A quiet workspace for honest feedback, shared decisions and agreed actions. Free to use. Invite your team with a board link; no registration.",
   "guided.example": "Example board — illustrative notes and action",
+  "guided.exampleNote0": "The release went out with zero rollbacks.",
+  "guided.exampleNote1": "We need clearer time set aside to review work.",
+  "guided.exampleNote2": "Pairing helped us resolve the blocker.",
+  "guided.exampleNote3": "Thanks for the thoughtful handover.",
   "guided.exampleAction": "Agree on a clear release checklist",
   "guided.privacy":
     "Names identify members. Anonymous notes hide your name from the board; the service still stores authorship to enforce ownership. Keep sensitive information out of notes.",
