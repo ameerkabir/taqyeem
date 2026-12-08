@@ -17,7 +17,9 @@ export function startPolling(
     }
   }, ms);
   window.addEventListener("online", () => tick(true), { signal });
-  signal.addEventListener("abort", () => clearInterval(interval), { once: true });
+  signal.addEventListener("abort", () => clearInterval(interval), {
+    once: true,
+  });
 }
 
 /**
@@ -33,9 +35,9 @@ export function expandForPrint(
   window.addEventListener(
     "beforeprint",
     () => {
-      opened = [...root().querySelectorAll<HTMLDetailsElement>(selector)].filter(
-        (detail) => !detail.open,
-      );
+      opened = [
+        ...root().querySelectorAll<HTMLDetailsElement>(selector),
+      ].filter((detail) => !detail.open);
       for (let detail of opened) {
         detail.open = true;
       }
