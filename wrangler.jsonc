@@ -3,6 +3,9 @@
   "name": "taqyeem",
   "compatibility_date": "2026-10-24",
   "main": "./worker.ts",
+  "routes": [{ "pattern": "qulrayak.com", "custom_domain": true }],
+  // Boards created before the domain move are only recognised on workers.dev.
+  "workers_dev": true,
   "secrets": {
     "required": ["SESSION_SECRET"],
   },

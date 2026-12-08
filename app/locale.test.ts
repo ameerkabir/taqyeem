@@ -65,7 +65,7 @@ describe("document language and direction", () => {
     let page = html(await response.text());
     assert.equal(page.lang, "ar");
     assert.equal(page.dir, "rtl");
-    assert.equal(page.title, "تقييم");
+    assert.equal(page.title, "قول رايك");
     assert.equal(response.headers.get("Content-Language"), "ar");
   });
 
@@ -75,7 +75,7 @@ describe("document language and direction", () => {
       let page = html(await response.text());
       assert.equal(page.lang, "en", header);
       assert.equal(page.dir, "ltr", header);
-      assert.equal(page.title, "Taqyeem", header);
+      assert.equal(page.title, "Qul Rayak", header);
       assert.equal(response.headers.get("Content-Language"), "en");
     }
   });
@@ -94,10 +94,10 @@ describe("document language and direction", () => {
   it("localizes titles on the new-board and board pages without translating user content", async () => {
     let headers = { Cookie: await localeCookie("en") };
     let newBoard = html(await (await get("/boards/new", headers)).text());
-    assert.equal(newBoard.title, "Create a board · Taqyeem");
+    assert.equal(newBoard.title, "Create a board · Qul Rayak");
     let board = html(await (await get("/boards/demo", headers)).text());
     assert.match(board.title ?? "", /مراجعة السبرنت ١٤/);
-    assert.match(board.title ?? "", /Taqyeem/);
+    assert.match(board.title ?? "", /Qul Rayak/);
   });
 });
 
