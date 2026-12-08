@@ -1,4 +1,6 @@
-# Taqyeem
+# Qul Rayak (قول رايك)
+
+The repository, Worker and D1 database keep the earlier name, `taqyeem`.
 
 A minimal Remix application starter with a home page.
 

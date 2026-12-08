@@ -1,0 +1,63 @@
+{
+  "domain": "qulrayak.com",
+  "takenAt": "2026-12-08T22:53:48.441Z",
+  "nameservers": [
+    "dns1.registrar-servers.com",
+    "dns2.registrar-servers.com"
+  ],
+  "records": [
+    {
+      "type": "A",
+      "name": "qulrayak.com",
+      "content": "192.64.119.199",
+      "kind": "web"
+    },
+    {
+      "type": "MX",
+      "name": "qulrayak.com",
+      "content": "eforward1.registrar-servers.com",
+      "priority": 10,
+      "kind": "email"
+    },
+    {
+      "type": "MX",
+      "name": "qulrayak.com",
+      "content": "eforward2.registrar-servers.com",
+      "priority": 10,
+      "kind": "email"
+    },
+    {
+      "type": "MX",
+      "name": "qulrayak.com",
+      "content": "eforward3.registrar-servers.com",
+      "priority": 10,
+      "kind": "email"
+    },
+    {
+      "type": "MX",
+      "name": "qulrayak.com",
+      "content": "eforward4.registrar-servers.com",
+      "priority": 15,
+      "kind": "email"
+    },
+    {
+      "type": "MX",
+      "name": "qulrayak.com",
+      "content": "eforward5.registrar-servers.com",
+      "priority": 20,
+      "kind": "email"
+    },
+    {
+      "type": "TXT",
+      "name": "qulrayak.com",
+      "content": "v=spf1 include:spf.efwd.registrar-servers.com ~all",
+      "kind": "email"
+    },
+    {
+      "type": "CNAME",
+      "name": "www.qulrayak.com",
+      "content": "parkingpage.namecheap.com",
+      "kind": "parking"
+    }
+  ]
+}

@@ -1,4 +1,8 @@
-# Taqyeem Agent Guide
+# Qul Rayak Agent Guide
+
+The product is Qul Rayak (قول رايك). The repository, Worker, D1 database, cookies and
+browser storage keys keep the earlier name, `taqyeem`; renaming them loses live data or
+sessions.
 
 This app was scaffolded with `remix new` and runs on Cloudflare Workers via Vite and
 `@cloudflare/vite-plugin`. Use these conventions when continuing to build it out.

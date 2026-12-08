@@ -3,7 +3,7 @@ import type { CatalogueShape } from "../translator.ts";
 // Must stay key-for-key and placeholder-for-placeholder identical to en.ts
 // (enforced by the type below and by app/i18n/catalogue.test.ts).
 export const ar = {
-  "app.name": "تقييم",
+  "app.name": "قول رايك",
   "common.cancel": "إلغاء",
   "page.title": "{title} · {suffix}",
 

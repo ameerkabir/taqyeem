@@ -2,7 +2,7 @@
 // and `{name}` placeholders become required, typed parameters of `t()`.
 // Messages are plain text; they are always rendered escaped.
 export const en = {
-  "app.name": "Taqyeem",
+  "app.name": "Qul Rayak",
   "common.cancel": "Cancel",
   "page.title": "{title} · {suffix}",
 
