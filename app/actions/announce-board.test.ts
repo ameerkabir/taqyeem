@@ -81,6 +81,43 @@ describe("announcing changes made outside commands", () => {
     await expectAnnounced();
   });
 
+  it("announces an action edited on its own page, but not a rejected edit", async () => {
+    let f = await setup();
+    let command = async (kind: string, fields: Record<string, string> = {}) => {
+      let { revision } = await f.read();
+      let response = await f.post(
+        `${f.path}/commands`,
+        { id: crypto.randomUUID(), revision: String(revision), kind, ...fields },
+        f.owner,
+      );
+      assert.equal(response.status, 200, kind);
+    };
+    await command("advance"); // Group
+    await command("advance"); // Vote
+    await command("ballot", { value: "false", ballot: String((await f.read()).state.ballot) });
+    await command("advance"); // Discuss
+    await command("propose", { text: "Draft action" });
+    await f.drain();
+
+    let proposalId = (await f.read()).state.proposals[0].id;
+    let edit = async (text: string) => {
+      let { revision } = await f.read();
+      return f.post(
+        `${f.path}/actions/${proposalId}/edit`,
+        { id: crypto.randomUUID(), revision: String(revision), text, topic: "", ownerSearch: "", due: "" },
+        f.owner,
+      );
+    };
+
+    assert.equal((await edit("Edited action")).status, 303);
+    let saved = await f.read();
+    assert.equal(saved.state.proposals[0].text, "Edited action");
+    assert.deepEqual(await f.drain(), [saved.revision]);
+
+    assert.equal((await edit("")).status, 400);
+    assert.deepEqual(await f.drain(), []);
+  });
+
   it("stays quiet when nothing was saved", async () => {
     let f = await setup();
     let rejected = await f.post(

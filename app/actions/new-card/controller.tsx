@@ -4,6 +4,7 @@ import { createController, type Middleware } from "remix/router";
 import { redirect } from "remix/response/redirect";
 import { routes } from "../../routes.ts";
 import { announceBoard } from "../announce-board.ts";
+import { CardPage } from "../../ui/card-page.tsx";
 import { boardContext, loadBoard } from "../../middleware/board.ts";
 import { requireBoardMember } from "../../middleware/board-member.ts";
 import { resolveActiveSection } from "../../models/boards/section.ts";
@@ -11,7 +12,7 @@ import { NewCardPage } from "./page.tsx";
 import { parseNewCardForm } from "./schema.ts";
 import { newCardError } from "./error-response.tsx";
 import { getI18n } from "../../middleware/locale.ts";
-import { guidedNotesClosed } from "../../models/guided/policy.ts";
+import { guidedNotesClosed, isGuided } from "../../models/guided/policy.ts";
 import { attachNote } from "../../models/guided/session.ts";
 
 export default createController(routes.newCard, {
@@ -23,6 +24,21 @@ export default createController(routes.newCard, {
   actions: {
     async index(context) {
       let board = context.board;
+      // Explain instead of offering a form whose POST would be refused. Guided
+      // boards are handled by requireCreationAllowed.
+      if (!isGuided(board) && board.status === "closed") {
+        return context.render(
+          <CardPage
+            i18n={context.i18n}
+            title={context.i18n.t("newCard.title")}
+            boardTitle={board.title}
+            cancelHref={routes.board.href({ boardId: board.id })}
+          >
+            <p role="status">{context.i18n.t("access.boardClosed")}</p>
+          </CardPage>,
+          { status: 403 },
+        );
+      }
       let categories = await context.models.listCategories(board.id);
       let activeCategoryId = resolveActiveSection(
         context.url.searchParams.get("category"),
