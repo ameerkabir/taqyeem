@@ -41,7 +41,7 @@ export async function insertMember(
     throw new Error("A member name is too long");
   }
 
-  let id = crypto.randomUUID();
+  let id: string = crypto.randomUUID();
   let inserted;
   try {
     // One statement, so simultaneous joins cannot overshoot the member cap, and no separate
