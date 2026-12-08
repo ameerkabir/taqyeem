@@ -118,6 +118,18 @@ enter a name and become a participant. Everything else needs that membership.
 - `app/actions/access.test.ts` is the authorization matrix: every route tried as visitor,
   member of another board, participant and organiser.
 
+## Known UI limitation: new-note form on closed boards
+
+A signed-in board member can still open `/boards/:boardId/new` directly while the
+board is closed, including from an old bookmark or a form opened before closing.
+The board's add-note button is disabled, but the form page itself remains accessible.
+Submitting a new note is rejected server-side with 403 and does not create a card.
+
+This is an accepted UX limitation for this checkpoint, not permission to contribute
+to a closed board. A follow-up should show a read-only closed-board explanation on
+the form's GET route instead of a writable form. Keep the POST guard for stale forms
+and direct requests, and preserve Arabic/English messaging and board navigation.
+
 ## Tests
 
 - Model tests use `createTestDatabase()` and cover constraints, cascades and failure paths.
