@@ -263,6 +263,28 @@ describe("closed boards: join and read, never contribute", () => {
     assert.ok(!html.includes(`${w.path}/new?category=`));
   });
 
+  it("the new-note page of a closed board explains instead of offering a form", async () => {
+    let w = await closedWorld();
+    let page = `${w.path}/new`;
+    for (let who of ["latecomer", "participant", "organiser"] as const) {
+      let response = await w.request(who, page);
+      assert.equal(response.status, 403, who);
+      let html = await response.text();
+      assert.ok(html.includes("اللوحة مغلقة"), who);
+      assert.ok(html.includes(`href="${w.path}"`), `${who} can get back to the board`);
+      assert.ok(!html.includes('name="text"'), `${who} gets no note field`);
+      assert.ok(!html.includes('name="submissionId"'), `${who} gets no note form`);
+    }
+    let visitor = await w.request("visitor", page);
+    assert.equal(visitor.status, 303);
+    assert.equal(visitor.headers.get("Location"), `${w.path}/join`);
+
+    await w.request("organiser", `${w.path}/status`, { method: "POST", fields: { status: "collecting" } });
+    let reopened = await w.request("participant", page);
+    assert.equal(reopened.status, 200);
+    assert.ok((await reopened.text()).includes('name="text"'));
+  });
+
   it("a forged or missing session on the same closed board still cannot read", async () => {
     let w = await closedWorld();
     assert.equal((await w.request("visitor", w.path)).status, 303);

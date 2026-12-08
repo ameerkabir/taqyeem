@@ -6,6 +6,7 @@ import { routes } from "../../routes.ts";
 import { loadBoard } from "../../middleware/board.ts";
 import { requireBoardMember } from "../../middleware/board-member.ts";
 import { boardNotFound } from "../board-not-found.tsx";
+import { announceBoard } from "../announce-board.ts";
 import { resolveOwner } from "../../models/guided/owner.ts";
 import {
   readSession,
@@ -212,6 +213,7 @@ export default createController(routes.editAction, {
           { status: error.status },
         );
       }
+      announceBoard(context, context.board.id);
       return redirect(routes.board.href({ boardId: context.board.id }), 303);
     },
   },
