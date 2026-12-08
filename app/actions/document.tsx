@@ -1,6 +1,8 @@
 import type { Handle, RemixNode } from "remix/component";
 import type { I18n } from "../middleware/locale.ts";
 import { LocaleSwitcher } from "./locale-switcher.tsx";
+import { BRAND_NAME, Logo } from "../ui/logo.tsx";
+import { routes } from "../routes.ts";
 
 export interface DocumentProps {
   children?: RemixNode;
@@ -43,8 +45,14 @@ export function Document(handle: Handle<DocumentProps>) {
         </head>
         <body>
           <header class="app-shell">
-            <a class="brand" href="/">
-              {i18n.t("app.name")}
+            <a
+              class="brand"
+              href={routes.home.href()}
+              aria-label={BRAND_NAME}
+              lang="en"
+              dir="ltr"
+            >
+              <Logo />
             </a>
             <div class="shell-preferences">
               <form
