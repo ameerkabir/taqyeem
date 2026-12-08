@@ -13,6 +13,9 @@ export interface DocumentProps {
   indexable?: boolean;
 }
 
+// Link previews need an absolute address.
+const SOCIAL_IMAGE_URL = "https://qulrayak.com/og-image.png";
+
 // Vite serves the client entry itself in dev; the built, hashed chunk in production.
 const CLIENT_ENTRY_SRC = import.meta.env?.DEV
   ? "/client.ts"
@@ -39,6 +42,9 @@ export function Document(handle: Handle<DocumentProps>) {
           <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
           <link rel="manifest" href="/manifest.webmanifest" />
           <meta name="theme-color" content="#0E5A45" />
+          <meta property="og:image" content={SOCIAL_IMAGE_URL} />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:image" content={SOCIAL_IMAGE_URL} />
           <title>{title}</title>
           {head}
           <script type="module" src={CLIENT_ENTRY_SRC}></script>
