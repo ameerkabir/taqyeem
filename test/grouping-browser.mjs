@@ -26,27 +26,27 @@ try {
       }),
       page = await context.newPage();
     page.on("pageerror", (error) => errors.push(error.message));
-    async function click(locator) {
+    async function click(locator, on = page) {
       if (!enhanced) {
         await Promise.all([
-          page.waitForNavigation({ waitUntil: "domcontentloaded" }),
+          on.waitForNavigation({ waitUntil: "domcontentloaded" }),
           locator.click(),
         ]);
       } else {
         await locator.click();
       }
     }
-    async function commandClick(locator, expectedStatus = 200) {
+    async function commandClick(locator, expectedStatus = 200, on = page) {
       if (!enhanced) {
-        return click(locator);
+        return click(locator, on);
       }
-      const response = page.waitForResponse(
+      const response = on.waitForResponse(
         (r) => r.url().endsWith("/commands") && r.request().method() === "POST",
       );
       await locator.click();
       let result = await response;
       assert.equal(result.status(), expectedStatus, await result.text());
-      await page.waitForFunction(
+      await on.waitForFunction(
         () =>
           document.querySelector(".workspace")?.getAttribute("aria-busy") ===
           "false",
@@ -206,32 +206,99 @@ try {
         `/group-${enhanced ? "enhanced-desktop" : "native-phone"}-ar-dark.png`,
       fullPage: true,
     });
+    // Every member may theme: ungroup, create, add to a theme and rename.
+    const participantContext = await browser.newContext({
+        javaScriptEnabled: enhanced,
+        locale: "en-GB",
+        viewport: { width: 390, height: 844 },
+      }),
+      participant = await participantContext.newPage();
+    participant.on("pageerror", (error) => errors.push(error.message));
+    await participant.goto(base + path + "/join");
+    await participant.locator("[name=displayName]").fill("Participant");
+    await click(
+      participant.locator('form[action$="/join"] button'),
+      participant,
+    );
+    await participant.locator(".group-layout").waitFor();
+    for (const kind of ["advance", "budget", "notes"]) {
+      assert.equal(
+        await participant
+          .locator(`form:has([name=kind][value=${kind}])`)
+          .count(),
+        0,
+        kind,
+      );
+    }
+    const theirs = (id) =>
+      participant.locator(
+        `article.topic-card:has(button[name=theme][value="${id}"])`,
+      );
+    const pick = (i) =>
+      participant
+        .locator(
+          `.note-grid input[name=notes][value="${source.find((c) => c.body === `Original evidence ${i}`).id}"]`,
+        )
+        .check();
+    const send = (locator) => commandClick(locator, 200, participant);
+    await send(
+      theirs(quality.id).locator("form:has([name=kind][value=ungroup]) button"),
+    );
+    assert.equal((await read()).state.themes.length, 1);
+    await pick(1);
+    const newTheme = participant.locator(
+      "form.command-form:has([name=kind][value=theme])",
+    );
+    await newTheme.locator("[name=title]").fill("Participant theme");
+    await send(newTheme.locator("button"));
+    let made = (await read()).state.themes.find(
+      (t) => t.title === "Participant theme",
+    );
+    assert.equal(made.notes.length, 1);
+    await send(
+      theirs(made.id).locator("form:has([name=kind][value=ungroup]) button"),
+    );
+    await pick(1);
+    await send(theirs(delivery.id).locator("button[name=theme]"));
+    const retitle = theirs(delivery.id).locator(
+      "form:has([name=kind][value=rename])",
+    );
+    await retitle.locator("[name=title]").fill("Delivery by everyone");
+    await send(retitle.locator("button"));
+    state = await read();
+    assert.deepEqual(
+      state.state.themes.map((t) => [t.title, t.notes.length]),
+      [["Delivery by everyone", 4]],
+    );
+    assert.deepEqual(state.cards, source);
+    // A review of Group stays read-only once the ballot opens.
     if (enhanced) {
-      const participantContext = await browser.newContext({ locale: "en-GB" }),
-        participant = await participantContext.newPage();
-      participant.on("pageerror", (error) => errors.push(error.message));
-      await participant.goto(base + path + "/join");
-      await participant.locator("[name=displayName]").fill("Participant");
-      await participant.locator('form[action$="/join"] button').click();
-      await participant.locator(".group-layout").waitFor();
-      assert.equal(await participant.locator("button[name=theme]").count(), 0);
-      assert.equal(await participant.locator("input[name=notes]").count(), 0);
-      await participantContext.close();
       // Membership changes advance the shared revision; wait for the normal poll.
       await page.waitForFunction(
         (revision) =>
           Number(
             document.querySelector(".group-layout input[name=revision]")?.value,
           ) >= revision,
-        (await read()).revision,
+        state.revision,
       );
+    } else {
+      await page.reload();
     }
     await commandClick(
       page.locator("form.command-form:has([name=kind][value=advance]) button"),
     );
     assert.equal((await read()).state.stage, "vote");
+    await participant.goto(base + path + "?step=group");
+    await participant.locator(".group-layout").waitFor();
+    assert.equal(await participant.locator("button[name=theme]").count(), 0);
+    assert.equal(await participant.locator("input[name=notes]").count(), 0);
+    assert.equal(
+      await participant.locator(".group-layout form.command-form").count(),
+      0,
+    );
+    await participantContext.close();
     checks.push(
-      `${enhanced ? "Enhanced desktop" : "Native phone"}: create and rename reject duplicate names with retained fields; selected notes append to an existing stable theme with a blank new title; all source evidence survives; Arabic/dark layout fits`,
+      `${enhanced ? "Enhanced desktop" : "Native phone"}: create and rename reject duplicate names with retained fields; selected notes append to an existing stable theme with a blank new title; all source evidence survives; Arabic/dark layout fits; a participant ungroups, creates, adds to and renames themes, has no facilitator controls and a read-only review`,
     );
     await context.close();
   }

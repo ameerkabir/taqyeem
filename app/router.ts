@@ -13,6 +13,7 @@ import {
   commandController,
 } from "./actions/guided/controller.tsx";
 import controller from "./actions/controller.tsx";
+import liveController from "./actions/live/controller.ts";
 import boardController from "./actions/board/controller.tsx";
 import newCardController from "./actions/new-card/controller.tsx";
 import editCardController from "./actions/edit-card/controller.tsx";
@@ -60,6 +61,7 @@ export function createAppRouter(options: AppRouterOptions) {
   router.map(routes.sessionState, stateController);
   router.map(routes.editAction, editActionController);
   router.map(routes.sessionCommand, commandController);
+  router.map(routes.live, liveController);
   router.map(routes.newCard, newCardController);
   router.map(routes.editCard, editCardController);
   router.map(routes.deleteCard, deleteCardController);

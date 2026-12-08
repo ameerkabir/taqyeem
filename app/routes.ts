@@ -8,6 +8,7 @@ export const routes = route({
   joinBoard: form("/boards/:boardId/join"),
   sessionState: get("/boards/:boardId/session"),
   sessionCommand: post("/boards/:boardId/commands"),
+  live: get("/boards/:boardId/live"),
   board: get("/boards/:boardId"),
   newCard: form("/boards/:boardId/new"),
   deleteCard: form("/boards/:boardId/cards/:cardId/delete"),

@@ -3,6 +3,7 @@ import { isCollectLock } from "../../models/guided/errors.ts";
 import { createController, type Middleware } from "remix/router";
 import { redirect } from "remix/response/redirect";
 import { routes } from "../../routes.ts";
+import { announceBoard } from "../announce-board.ts";
 import { boardContext, loadBoard } from "../../middleware/board.ts";
 import { requireBoardMember } from "../../middleware/board-member.ts";
 import { resolveActiveSection } from "../../models/boards/section.ts";
@@ -103,11 +104,13 @@ export default createController(routes.newCard, {
       let topic = data.get("attachTopic");
       if (board.guidedStage === "discuss" && typeof topic === "string" && topic) {
         await attachNote(context.db, board.id, member.id, result.card.id, topic);
+        announceBoard(context, board.id);
         return redirect(
           `${routes.board.href({ boardId: board.id })}?topic=${encodeURIComponent(topic)}`,
           303,
         );
       }
+      announceBoard(context, board.id);
       return redirect(
         `${routes.board.href({ boardId: board.id })}?section=${encodeURIComponent(result.card.categoryId)}`,
         303,

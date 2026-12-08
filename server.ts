@@ -3,6 +3,8 @@ import { openDatabase } from "./bootstrap/database.ts";
 import { createAppRouter, type AppRouterOptions } from "./app/router.ts";
 import { resolveLocale } from "./app/i18n/resolve.ts";
 import { createTranslator } from "./app/i18n/translator.ts";
+import { createBoardEvents } from "./bootstrap/board-events.ts";
+import { connectLive } from "./bootstrap/live.ts";
 
 // Runtime values are narrowed here before entering the application.
 export function createRequestOptions(
@@ -24,12 +26,25 @@ export function createRequestOptions(
 export default {
   async fetch(request, env, ctx) {
     try {
-      let router = createAppRouter(createRequestOptions(env, ctx, openDatabase(env.DB)));
+      let router = createAppRouter({
+        ...createRequestOptions(env, ctx, openDatabase(env.DB)),
+        boardEvents: createBoardEvents(env.BOARD_ROOM),
+      });
+
+      let live = connectLive(request, env.BOARD_ROOM, (check) => {
+        return router.fetch(check);
+      });
+      if (live) {
+        return await live;
+      }
+
       return await router.fetch(request);
     } catch (error) {
       console.error(error);
       // Outside the router: only Accept-Language is available here.
-      let locale = resolveLocale({ acceptLanguage: request.headers.get("Accept-Language") });
+      let locale = resolveLocale({
+        acceptLanguage: request.headers.get("Accept-Language"),
+      });
       return new Response(createTranslator(locale).t("server.error"), {
         status: 500,
         headers: { "Content-Language": locale, "Cache-Control": "no-store" },
