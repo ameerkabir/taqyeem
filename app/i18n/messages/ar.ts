@@ -30,6 +30,9 @@ export const ar = {
   "newBoard.error.saveFailed":
     "حدث خطأ ولم يتم إنشاء اللوحة. يرجى المحاولة مرة أخرى",
 
+  "newBoard.error.rateLimited":
+    "أُنشئ عدد كبير من اللوحات من شبكتك. يرجى الانتظار دقيقة ثم المحاولة مرة أخرى",
+
   "join.documentTitle": "الانضمام إلى لوحة",
   "join.heading": "الانضمام إلى {title}",
   "join.intro": "أدخل اسمك لعرض اللوحة وإضافة الملاحظات",
@@ -45,6 +48,9 @@ export const ar = {
   "join.error.nameRequired": "يرجى إدخال اسمك",
   "join.error.nameTaken":
     "هذا الاسم مستخدم بالفعل في هذه اللوحة. جرّب إضافة اسم العائلة أو حرف من اسمك",
+  "join.error.rateLimited":
+    "محاولات انضمام كثيرة من شبكتك. يرجى الانتظار دقيقة ثم المحاولة مرة أخرى",
+  "join.error.boardFull": "اكتمل عدد أعضاء هذه اللوحة. الحد الأقصى {max}",
   "join.error.saveFailed": "حدث خطأ ولم تتم إضافتك. يرجى المحاولة مرة أخرى",
 
   "board.defaultCategory.good": "ما سار بشكل جيد",

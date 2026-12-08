@@ -24,4 +24,9 @@ describe("recordCommand", () => {
       160_100,
     ]);
   });
+
+  it("drops other members' expired entries so the stored session stays small", () => {
+    let recent = recordCommand({ gone: [1], mixed: [2, 99_000] }, "m", 100_000);
+    assert.deepEqual(recent, { mixed: [99_000], m: [100_000] });
+  });
 });

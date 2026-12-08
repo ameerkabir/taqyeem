@@ -7,7 +7,9 @@ import type { Board, Member } from "../../data/board.ts";
 import type { Translator } from "../../i18n/translator.ts";
 import { routes } from "../../routes.ts";
 import { announceBoard } from "../announce-board.ts";
+import { clientAddress } from "../../middleware/client-address.ts";
 import { boardMemberSessionKey } from "../../sessions.ts";
+import { MAX_BOARD_MEMBERS } from "../../data/limits.ts";
 import { JoinPage } from "./page.tsx";
 import { parseJoinForm, readJoinValues } from "./schema.ts";
 
@@ -77,6 +79,28 @@ export default createController(routes.joinBoard, {
         );
       }
 
+      // After the member check, so refreshes and double submits by people already in cost nothing.
+      // A refused name counts too: it reveals who is on the board.
+      let allowed = await context.rateLimits.joinBoard(
+        board.id,
+        clientAddress(context.request),
+      );
+      if (!allowed) {
+        return context.render(
+          <JoinPage
+            {...invitation}
+            i18n={context.i18n}
+            boardId={board.id}
+            boardTitle={board.title}
+            closed={closed}
+            section={section}
+            values={readJoinValues(data)}
+            submitError={context.i18n.t("join.error.rateLimited")}
+          />,
+          { status: 429, headers: { "Retry-After": "60" } },
+        );
+      }
+
       let result;
       try {
         result = await context.models.joinBoard(
@@ -107,8 +131,25 @@ export default createController(routes.joinBoard, {
           404,
         );
       }
+      if (!result.ok && result.reason === "board_full") {
+        return context.render(
+          <JoinPage
+            {...invitation}
+            i18n={context.i18n}
+            boardId={board.id}
+            boardTitle={board.title}
+            closed={closed}
+            section={section}
+            values={readJoinValues(data)}
+            submitError={context.i18n.t("join.error.boardFull", {
+              max: MAX_BOARD_MEMBERS,
+            })}
+          />,
+          { status: 409 },
+        );
+      }
       if (!result.ok) {
-        // The only refusal is a taken name. Keep what they typed so they can adjust it.
+        // The only other refusal is a taken name. Keep what they typed so they can adjust it.
         return context.render(
           <JoinPage
             {...invitation}

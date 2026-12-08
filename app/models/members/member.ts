@@ -1,5 +1,6 @@
-import type { Database } from "remix/data-table";
+import { sql, type Database } from "remix/data-table";
 import { members } from "../../data/tables.ts";
+import { MAX_BOARD_MEMBERS, MAX_MEMBER_NAME_LENGTH } from "../../data/limits.ts";
 import { memberNameKey } from "./name-key.ts";
 
 export type MemberRole = "organiser" | "participant";
@@ -9,6 +10,13 @@ export class MemberNameTakenError extends Error {
   constructor() {
     super("That name is already used on this board");
     this.name = "MemberNameTakenError";
+  }
+}
+
+export class BoardFullError extends Error {
+  constructor() {
+    super("This board has as many members as it can take");
+    this.name = "BoardFullError";
   }
 }
 
@@ -29,18 +37,17 @@ export async function insertMember(
   if (nameKey === "") {
     throw new Error("A member name must contain a visible character");
   }
+  if (displayName.length > MAX_MEMBER_NAME_LENGTH) {
+    throw new Error("A member name is too long");
+  }
 
+  let id = crypto.randomUUID();
   try {
-    return await db.create(
-      members,
-      {
-        id: crypto.randomUUID(),
-        board_id: input.boardId,
-        display_name: displayName,
-        name_key: nameKey,
-        role: input.role,
-      },
-      { returnRow: true },
+    // One statement, so simultaneous joins cannot overshoot the member cap.
+    await db.exec(
+      sql`INSERT INTO members (id, board_id, display_name, name_key, role)
+          SELECT ${id}, ${input.boardId}, ${displayName}, ${nameKey}, ${input.role}
+          WHERE (SELECT COUNT(*) FROM members WHERE board_id = ${input.boardId}) < ${MAX_BOARD_MEMBERS}`,
     );
   } catch (error) {
     let clash = await db.findOne(members, {
@@ -51,6 +58,12 @@ export async function insertMember(
     }
     throw error;
   }
+
+  let row = await db.find(members, id);
+  if (!row) {
+    throw new BoardFullError();
+  }
+  return row;
 }
 
 export async function findMember(db: Database, id: string) {

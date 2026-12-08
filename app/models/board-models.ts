@@ -5,12 +5,13 @@ export type CreateCardResult =
   { ok: true; card: Card } | { ok: false; retryAfter: number };
 
 /**
- * A joiner is refused only when another member already has that name (compared after
- * normalising case, spacing and similar). A closed board does NOT refuse: closing blocks
+ * A joiner is refused when another member already has that name (compared after normalising
+ * case, spacing and similar) or the board has MAX_BOARD_MEMBERS. A closed board does NOT refuse: closing blocks
  * contributions, not membership or reading. null from joinBoard means no such board.
  */
 export type JoinBoardResult =
-  { ok: true; member: Member } | { ok: false; reason: "name_taken" };
+  | { ok: true; member: Member }
+  | { ok: false; reason: "name_taken" | "board_full" };
 
 export interface VoteResult {
   voted: boolean;

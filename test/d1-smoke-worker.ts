@@ -1,3 +1,5 @@
+import {insertMember,BoardFullError} from "../app/models/members/member.ts";
+import {MAX_BOARD_MEMBERS} from "../app/data/limits.ts";
 import {createBoard} from "../app/models/boards/create.ts";
 import {createCard} from "../app/models/cards/card.ts";
 import {readSession,createSession as createGuidedSession,commandSession,topics,CommandError,readMeetingRecord} from "../app/models/guided/session.ts";
@@ -276,6 +278,20 @@ export default {
         JSON.stringify((await readMeetingRecord(db, id, 1))!.closure) ===
           firstRecord,
         "D1 first record remains unchanged after reopening/reclosing",
+      );
+      // The member cap is one INSERT ... SELECT; check D1 applies it under concurrent joins.
+      for (let i = 1; i < MAX_BOARD_MEMBERS - 1; i++) {
+        await insertMember(db, { boardId: id, displayName: `Member ${i}`, role: "participant" });
+      }
+      let lastSeats = await Promise.allSettled(
+        ["Last", "Later", "Latest"].map((displayName) =>
+          insertMember(db, { boardId: id, displayName, role: "participant" }),
+        ),
+      );
+      check(
+        lastSeats.filter((r) => r.status === "fulfilled").length === 1 &&
+          lastSeats.every((r) => r.status === "fulfilled" || r.reason instanceof BoardFullError),
+        "D1 member cap holds under concurrent joins",
       );
       let session = createSession();
       session.set(`board-member:${id}`, actor);

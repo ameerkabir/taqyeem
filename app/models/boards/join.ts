@@ -1,11 +1,15 @@
 import type { Database } from "remix/data-table";
-import { insertMember, MemberNameTakenError } from "../members/member.ts";
+import {
+  BoardFullError,
+  insertMember,
+  MemberNameTakenError,
+} from "../members/member.ts";
 import type { JoinBoardResult } from "../board-models.ts";
 import { loadBoard } from "./load.ts";
 
 /**
  * Adds a participant to a board, whatever its status. Returns null when there is no such
- * (live) board, and a refusal when the name is already taken on it. The name is trimmed and
+ * (live) board, and a refusal when the name is already taken on it or the board is full. The name is trimmed and
  * length-checked by the member insert, which throws on a blank or over-long name; the form
  * validates first.
  *
@@ -36,6 +40,9 @@ export async function joinBoard(
     // Names are unique per board (normalised), including the organiser's.
     if (error instanceof MemberNameTakenError) {
       return { ok: false, reason: "name_taken" };
+    }
+    if (error instanceof BoardFullError) {
+      return { ok: false, reason: "board_full" };
     }
     throw error;
   }
