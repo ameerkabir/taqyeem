@@ -41,6 +41,11 @@ export default createController(routes.joinBoard, {
           boardTitle={board.title}
           closed={board.status === "closed"}
           section={section}
+          submitError={
+            members.length >= MAX_BOARD_MEMBERS
+              ? context.i18n.t("join.error.boardFull", { max: MAX_BOARD_MEMBERS })
+              : undefined
+          }
         />,
       );
     },

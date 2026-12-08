@@ -142,6 +142,11 @@ export function runBoardModelsContract(name: string, make: MakeModels) {
         ok: false,
         reason: "board_full",
       });
+      // Full wins over a taken name.
+      assert.deepEqual(await models.joinBoard(board.id, "Member 2"), {
+        ok: false,
+        reason: "board_full",
+      });
       assert.equal((await models.listMembers(board.id)).length, MAX_BOARD_MEMBERS);
       let other = await models.createBoard({ ...input, title: "Other" });
       assert.ok((await models.joinBoard(other.board.id, "Late"))?.ok);

@@ -38,7 +38,10 @@ Binding docs: <https://developers.cloudflare.com/workers/runtime-apis/bindings/r
 
 - The note limit (`app/data/limits.ts`) counts rows before inserting, so concurrent posts
   can exceed it, and deleting a note frees its slot.
-- Someone with many addresses can still create boards, or fill one board to its cap and keep
-  real people out.
+- Anyone with a board link can fill it to 100 with made-up names (about two minutes from one
+  address). Nothing removes members, so new people are then kept out for good. Existing
+  members are unaffected. A passcode (#10) narrows who can do this; letting the facilitator
+  remove members would undo it.
+- Someone with many addresses can still create many boards.
 - Local development shares one bucket for every request, so running many browser scripts in
   one minute can hit the create limit.

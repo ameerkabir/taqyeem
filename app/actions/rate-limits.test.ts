@@ -53,7 +53,7 @@ async function app() {
       cookie: response.headers.getSetCookie()[0].split(";")[0],
     };
   }
-  return { db, post, createBoard, create, join };
+  return { db, post, createBoard, create, join, options };
 }
 
 async function count(db: Database, table: "boards" | "members") {
@@ -151,7 +151,7 @@ describe("join limit", () => {
   });
 
   it("tells a visitor in Arabic that a board is full", async () => {
-    let { db, post, createBoard } = await app();
+    let { db, post, createBoard, options } = await app();
     let { join } = await createBoard();
     let boardId = join.split("/")[2];
     for (let i = 2; i <= 100; i++) {
@@ -159,6 +159,10 @@ describe("join limit", () => {
         sql`INSERT INTO members(id,board_id,display_name,name_key,role) VALUES (${crypto.randomUUID()},${boardId},${`m${i}`},${`m${i}`},'participant')`,
       );
     }
+    let page = await createAppRouter(options).fetch(
+      new Request(hosts[0] + join, { headers: { "Accept-Language": "ar" } }),
+    );
+    assert.ok((await page.text()).includes("اكتمل عدد أعضاء"));
     let refused = await post(join, { displayName: "Late" }, { language: "ar" });
     assert.equal(refused.status, 409);
     assert.ok((await refused.text()).includes("اكتمل عدد أعضاء"));

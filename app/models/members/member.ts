@@ -42,12 +42,15 @@ export async function insertMember(
   }
 
   let id = crypto.randomUUID();
+  let inserted;
   try {
-    // One statement, so simultaneous joins cannot overshoot the member cap.
-    await db.exec(
+    // One statement, so simultaneous joins cannot overshoot the member cap, and no separate
+    // read that could fail after the member was already added.
+    inserted = await db.exec(
       sql`INSERT INTO members (id, board_id, display_name, name_key, role)
           SELECT ${id}, ${input.boardId}, ${displayName}, ${nameKey}, ${input.role}
-          WHERE (SELECT COUNT(*) FROM members WHERE board_id = ${input.boardId}) < ${MAX_BOARD_MEMBERS}`,
+          WHERE (SELECT COUNT(*) FROM members WHERE board_id = ${input.boardId}) < ${MAX_BOARD_MEMBERS}
+          RETURNING id`,
     );
   } catch (error) {
     let clash = await db.findOne(members, {
@@ -59,11 +62,16 @@ export async function insertMember(
     throw error;
   }
 
-  let row = await db.find(members, id);
-  if (!row) {
+  if (!inserted.rows?.length) {
     throw new BoardFullError();
   }
-  return row;
+  return {
+    id,
+    board_id: input.boardId,
+    display_name: displayName,
+    name_key: nameKey,
+    role: input.role,
+  };
 }
 
 export async function findMember(db: Database, id: string) {

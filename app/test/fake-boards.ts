@@ -183,15 +183,15 @@ export function createFakeBoardModels(
       if (key === "") {
         throw new Error("A member name must contain a visible character");
       }
+      if (store.members.filter((m) => m.boardId === boardId).length >= MAX_BOARD_MEMBERS) {
+        return { ok: false, reason: "board_full" };
+      }
       if (
         store.members.some(
           (m) => m.boardId === boardId && memberNameKey(m.displayName) === key,
         )
       ) {
         return { ok: false, reason: "name_taken" };
-      }
-      if (store.members.filter((m) => m.boardId === boardId).length >= MAX_BOARD_MEMBERS) {
-        return { ok: false, reason: "board_full" };
       }
       let member: Member = {
         id: crypto.randomUUID(),
