@@ -385,16 +385,6 @@ describe("guided route boundary", () => {
       ).status,
       303,
     );
-    assert.equal(
-      (
-        await f.command(
-          "theme",
-          { theme: theme.id, notes: ids[2] },
-          f.participant,
-        )
-      ).status,
-      403,
-    );
     let grouped = await f.read();
     assert.deepEqual(grouped.state.themes, [
       { ...theme, notes: ids.slice(0, 2) },
@@ -403,10 +393,96 @@ describe("guided route boundary", () => {
     html = await (await f.request(f.path, f.owner, undefined, false)).text();
     assert.ok(html.includes("formnovalidate"));
     assert.ok(html.includes(`value="${theme.id}"`));
-    let participantHtml = await (
-      await f.request(f.path, f.participant, undefined, false)
-    ).text();
-    assert.ok(!participantHtml.includes("formnovalidate"));
+  });
+  it("lets participants theme through native forms in Group, and shows no controls in review or after the ballot opens", async () => {
+    let f = await setup(),
+      initial = await f.read();
+    for (let i = 0; i < 3; i++) {
+      await f.request(f.path + "/new", f.owner, {
+        submissionId: crypto.randomUUID(),
+        text: `Shared note ${i}`,
+        categoryId: initial.categories[0].id,
+      });
+    }
+    await f.command("advance");
+    let ids = (await f.read()).cards.map((c) => c.id);
+    let page = async (who: string, query = "") =>
+      (await f.request(f.path + query, who, undefined, false)).text();
+    let post = async (kind: string, fields: Record<string, string>) =>
+      (await f.command(kind, fields, f.participant, true)).status;
+
+    let html = await page(f.participant);
+    assert.ok(html.includes('name="notes"'));
+    assert.ok(html.includes('name="kind" value="theme"'));
+    // Facilitator powers stay hidden on the same page.
+    for (let kind of ["advance", "budget", "notes"]) {
+      assert.ok(!html.includes(`name="kind" value="${kind}"`), kind);
+    }
+
+    assert.equal(await post("theme", { title: "Ours", notes: ids[0] }), 303);
+    let id = (await f.read()).state.themes[0].id;
+    assert.equal(await post("theme", { theme: id, notes: ids[1] }), 303);
+    assert.equal(await post("rename", { theme: id, title: "Shared" }), 303);
+    assert.deepEqual((await f.read()).state.themes, [
+      { id, title: "Shared", notes: ids.slice(0, 2) },
+    ]);
+    html = await page(f.participant);
+    assert.ok(html.includes("formnovalidate"));
+    assert.ok(html.includes('name="kind" value="rename"'));
+    assert.ok(html.includes('name="kind" value="ungroup"'));
+
+    // A stale native submission keeps its fields on the retry page.
+    let stale = await f.request(
+      f.path + "/commands",
+      f.participant,
+      {
+        id: crypto.randomUUID(),
+        revision: "0",
+        kind: "theme",
+        title: "Kept title",
+        notes: ids[2],
+      },
+      false,
+    );
+    assert.equal(stale.status, 409);
+    let retry = await stale.text();
+    assert.ok(retry.includes('value="Kept title"'));
+    assert.ok(retry.includes(`value="${ids[2]}"`));
+
+    // Someone who never joined is refused for all three, and nothing changes.
+    let before = await f.read();
+    let outsider: [string, Record<string, string>][] = [
+      ["theme", { title: "Outside", notes: ids[2] }],
+      ["rename", { theme: id, title: "Outside" }],
+      ["ungroup", { theme: id }],
+    ];
+    for (let [kind, fields] of outsider) {
+      let refused = await f.request(f.path + "/commands", "", {
+        id: crypto.randomUUID(),
+        revision: String(before.revision),
+        kind,
+        ...fields,
+      });
+      assert.equal(refused.status, 403, kind);
+      assert.equal(refused.headers.get("X-Access-Reason"), "not_member");
+    }
+    assert.equal((await f.read()).revision, before.revision);
+    assert.equal(await post("ungroup", { theme: id }), 303);
+    assert.deepEqual((await f.read()).state.themes, []);
+
+    assert.equal(await post("theme", { title: "Kept", notes: ids[0] }), 303);
+    await f.command("advance");
+    let kept = (await f.read()).state.themes[0].id;
+    assert.equal(await post("ungroup", { theme: kept }), 409);
+    for (let who of [f.owner, f.participant]) {
+      for (let query of ["", "?step=group"]) {
+        html = await page(who, query);
+        assert.ok(!html.includes("formnovalidate"), query);
+        assert.ok(!html.includes('name="notes"'), query);
+        assert.ok(!html.includes('name="kind" value="rename"'), query);
+        assert.ok(!html.includes('name="kind" value="ungroup"'), query);
+      }
+    }
   });
   it("completes a real native/enhanced journey with isolated identities and hidden ballots", async () => {
     let f = await setup(),

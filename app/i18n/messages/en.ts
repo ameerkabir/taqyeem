@@ -225,7 +225,7 @@ export const en = {
   "guided.ballotClosed": "Ballot closed",
   "guided.votes": "{count} votes",
   "guided.groupHint":
-    "Select notes, then create a theme or add them to an existing one. Grouping is optional.",
+    "Everyone on the board can group: select notes, then create a theme or add them to an existing one. Grouping is optional.",
   "guided.groupSelected": "Group selected notes",
   "guided.addToTheme": "Add selected notes",
   "guided.addToNamedTheme": "Add selected notes to {title}",

@@ -472,7 +472,7 @@ describe("guided session authority and atomic invariants", () => {
     );
     await f.reject(
       () =>
-        f.command("theme", { theme: theme.id, notes: [ids[3]] }, f.participant),
+        f.command("theme", { theme: theme.id, notes: [ids[3]] }, "outsider"),
       "forbidden",
     );
     for (const fields of [
@@ -493,6 +493,78 @@ describe("guided session authority and atomic invariants", () => {
     await f.reject(
       () => f.command("theme", { theme: theme.id, notes: [ids[3]] }),
       "locked",
+    );
+  });
+  it("lets any member theme during Group only, keeping non-members and other facilitator powers rejected", async () => {
+    let f = await fixture(),
+      ids = (await f.read()).cards.map((c) => c.id);
+    let member = f.participant;
+    let early = { title: "Too early", notes: [ids[0]] };
+    await f.reject(() => f.command("theme", early, member), "locked");
+    await f.command("advance");
+
+    await f.command("theme", { title: "Delivery", notes: [ids[0]] }, member);
+    let id = (await f.read()).state.themes[0].id;
+    await f.command("theme", { theme: id, notes: [ids[1]] }, member);
+    await f.command("rename", { theme: id, title: "Flow" }, member);
+    assert.deepEqual((await f.read()).state.themes, [
+      { id, title: "Flow", notes: [ids[0], ids[1]] },
+    ]);
+    await f.command("ungroup", { theme: id }, member);
+    assert.deepEqual((await f.read()).state.themes, []);
+
+    // A member's themes are shared: the facilitator can change them and back.
+    await f.command("theme", { title: "Quality", notes: [ids[0]] });
+    let shared = (await f.read()).state.themes[0].id;
+    await f.command("rename", { theme: shared, title: "Craft" }, member);
+
+    let commands = [
+      ["theme", { title: "Outside", notes: [ids[2]] }],
+      ["rename", { theme: shared, title: "Outside" }],
+      ["ungroup", { theme: shared }],
+    ] as const;
+    let before = await f.read();
+    for (let [kind, fields] of commands) {
+      await f.reject(() => f.command(kind, fields, "outsider"), "forbidden");
+    }
+    for (let [kind, fields] of [
+      ["advance", {}],
+      ["budget", { value: 3 }],
+      ["notes", { value: true }],
+    ] as const) {
+      await f.reject(() => f.command(kind, fields, member), "forbidden");
+    }
+    assert.equal((await f.read()).revision, before.revision);
+
+    // No regrouping once the ballot opens.
+    await f.command("advance");
+    for (let [kind, fields] of commands) {
+      await f.reject(() => f.command(kind, fields, member), "locked");
+    }
+    assert.deepEqual((await f.read()).state.themes, before.state.themes);
+  });
+  it("rejects the loser of two members grouping at once, then accepts a retry on the new revision", async () => {
+    let f = await fixture(),
+      ids = (await f.read()).cards.map((c) => c.id);
+    await f.command("advance");
+    let { revision } = await f.read();
+    let send = (actor: string, title: string, note: string, at: number) =>
+      commandSession(f.db, f.id, actor, {
+        id: crypto.randomUUID(),
+        revision: at,
+        kind: "theme",
+        title,
+        notes: [note],
+      });
+    await send(f.owner, "First", ids[0], revision);
+    await f.reject(
+      () => send(f.participant, "Second", ids[1], revision),
+      "conflict",
+    );
+    await send(f.participant, "Second", ids[1], (await f.read()).revision);
+    assert.deepEqual(
+      (await f.read()).state.themes.map((t) => t.title),
+      ["First", "Second"],
     );
   });
   it("keeps theme names unique per board on create and rename using normalized names while preserving rejected commands", async () => {

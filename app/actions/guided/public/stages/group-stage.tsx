@@ -45,7 +45,7 @@ function themeCard(v: WorkspaceView, theme: Theme) {
   return (
     <article key={theme.id} class="topic-card">
       <h4 dir="auto">{theme.title}</h4>
-      {v.canManage && (
+      {!v.readOnly && (
         <button
           type="submit"
           form={`${v.rootId}-theme`}
@@ -59,12 +59,15 @@ function themeCard(v: WorkspaceView, theme: Theme) {
         </button>
       )}
       {v.evidence(theme)}
-      {v.canManage && themeControls(v, theme)}
+      {!v.readOnly && themeControls(v, theme)}
     </article>
   );
 }
 
-/** Group: ungrouped notes beside the themes they can be gathered into. */
+/**
+ * Group: ungrouped notes beside the themes they can be gathered into. Every
+ * member may theme on the live stage; reviews and records are read-only.
+ */
 export function groupStage(v: WorkspaceView) {
   let { state, t, rootId } = v;
   let ungrouped = v.data.cards.filter(
@@ -74,7 +77,7 @@ export function groupStage(v: WorkspaceView) {
     <section>
       <p>{t(v.readOnly ? "review.groupHint" : "guided.groupHint")}</p>
       {lateNotes(v)}
-      {v.canManage && (
+      {!v.readOnly && (
         <a class="group-selection primary" href={`#${rootId}-group-themes`}>
           {t("guided.groupSelected")}
         </a>
@@ -86,11 +89,11 @@ export function groupStage(v: WorkspaceView) {
       <div class="group-layout">
         <section id={`${rootId}-group-notes`}>
           <h3>{t("guided.notes")}</h3>
-          <div class="note-grid">{ungrouped.map((c) => v.note(c, v.canManage))}</div>
+          <div class="note-grid">{ungrouped.map((c) => v.note(c, !v.readOnly))}</div>
         </section>
         <section id={`${rootId}-group-themes`}>
           <h3>{t("guided.themes")}</h3>
-          {v.canManage && newThemeForm(v)}
+          {!v.readOnly && newThemeForm(v)}
           {state.themes.map((theme) => themeCard(v, theme))}
         </section>
       </div>
