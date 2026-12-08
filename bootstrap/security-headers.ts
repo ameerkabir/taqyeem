@@ -1,0 +1,49 @@
+/**
+ * Headers for every response the Worker generates, including errors and rejections. Static
+ * files are served without the Worker; public/_headers covers those.
+ * See docs/decisions/0009-security-headers.md.
+ */
+export function withSecurityHeaders(request: Request, response: Response): Response {
+  // A WebSocket upgrade must be returned as the object the runtime created.
+  if (response.status === 101) {
+    return response;
+  }
+
+  let url = new URL(request.url);
+  let secure = url.protocol === "https:";
+  let headers = new Headers(response.headers);
+  headers.set(
+    "Content-Security-Policy",
+    [
+      "default-src 'none'",
+      "script-src 'self'",
+      // Remix's css() writes <style> elements with no nonce. Style attributes stay blocked.
+      "style-src 'self' 'unsafe-inline'",
+      "style-src-attr 'none'",
+      "font-src 'self'",
+      "img-src 'self'",
+      // The explicit socket origin is for browsers whose 'self' does not cover ws/wss.
+      `connect-src 'self' ${secure ? "wss" : "ws"}://${url.host}`,
+      "form-action 'self'",
+      "frame-ancestors 'none'",
+      "base-uri 'none'",
+      ...(secure ? ["upgrade-insecure-requests"] : []),
+    ].join("; "),
+  );
+  headers.set("X-Content-Type-Options", "nosniff");
+  // Not no-referrer: that makes browsers send `Origin: null` on native form posts, which the
+  // cross-origin protection rejects when there is no Sec-Fetch-Site header.
+  headers.set("Referrer-Policy", "same-origin");
+  headers.set("X-Frame-Options", "DENY");
+  // Only the home page may be indexed. Listing what is allowed, not what is private, means an
+  // oddly encoded board path cannot slip through.
+  if (url.pathname !== "/") {
+    headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}

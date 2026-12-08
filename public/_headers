@@ -1,0 +1,4 @@
+# Applies to static files only; the Worker sets its own headers (bootstrap/security-headers.ts).
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: same-origin
