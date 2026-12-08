@@ -32,7 +32,11 @@ export function Document(handle: Handle<DocumentProps>) {
           <link rel="stylesheet" href="/app.css" />
           <link rel="stylesheet" href="/final.css" />
           <script src="/preferences.js"></script>
-          <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+          <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+          <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+          <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+          <link rel="manifest" href="/manifest.webmanifest" />
+          <meta name="theme-color" content="#0E5A45" />
           <title>{title}</title>
           {head}
           <script type="module" src={CLIENT_ENTRY_SRC}></script>
