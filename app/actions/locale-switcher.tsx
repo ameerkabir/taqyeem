@@ -37,9 +37,13 @@ export function LocaleSwitcher(handle: Handle<{ i18n: I18n }>) {
       <form
         method="post"
         action={routes.setLocale.href()}
-        aria-label={i18n.t("locale.switcherLabel")}
+        aria-labelledby="locale-label"
         mix={formStyle}
       >
+        {/* Visible in the phone menu, visually hidden inline (final.css, "Site menu"). */}
+        <span id="locale-label" class="menu-label">
+          {i18n.t("locale.switcherLabel")}
+        </span>
         <input type="hidden" name="returnTo" value={i18n.returnTo} />
         {LOCALES.map((locale) => (
           <button

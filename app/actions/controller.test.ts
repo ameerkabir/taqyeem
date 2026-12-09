@@ -15,6 +15,32 @@ describe('root controller', () => {
     assert.match(await response.text(), /<html[\s>]/)
   })
 
+  it('puts the header preferences in a script-free menu that phones open with a button', async () => {
+    let router = createAppRouter({ db: await testDatabase(), sessionSecret: 'test-only-session-secret', config: { appEnv: 'test' }, waitUntil() {} })
+    let page = async (language: string) =>
+      (await router.fetch(new URL(routes.home.href(), 'http://localhost'), { headers: { 'Accept-Language': language } })).text()
+    let html = await page('en')
+    let header = html.slice(html.indexOf('<header class="app-shell"'), html.indexOf('</header>'))
+    // The browser opens and closes it: the button names the popover, no script involved.
+    let toggle = header.match(/<button[^>]*class="menu-toggle"[^>]*>/)?.[0] ?? ''
+    assert.match(toggle, /type="button"/)
+    assert.match(toggle, /popovertarget="site-menu"/)
+    assert.match(toggle, /aria-label="Menu"/)
+    let panel = header.match(/<div id="site-menu"[^>]*>/)?.[0] ?? ''
+    assert.match(panel, /popover="auto"/)
+    assert.match(panel, /class="shell-preferences"/)
+    assert.ok(!header.includes('<script'))
+    // Each control is in the page once, inside the menu, as a plain form named by a visible label.
+    let menu = header.slice(header.indexOf('id="site-menu"'))
+    assert.equal((html.match(/name="appearance"/g) ?? []).length, 2)
+    assert.equal((html.match(/name="locale"/g) ?? []).length, 2)
+    assert.match(menu, /<form[^>]*aria-labelledby="appearance-label"/)
+    assert.match(menu, /<span id="appearance-label"[^>]*>Appearance<\/span>/)
+    assert.match(menu, /<form[^>]*aria-labelledby="locale-label"/)
+    assert.match(menu, /<span id="locale-label"[^>]*>Language<\/span>/)
+    assert.match(await page('ar'), /aria-label="القائمة"/)
+  })
+
   it('shows the example notes in the page language only', async () => {
     let router = createAppRouter({ db: await testDatabase(), sessionSecret: 'test-only-session-secret', config: { appEnv: 'test' }, waitUntil() {} })
     let notes = async (language: string) => {

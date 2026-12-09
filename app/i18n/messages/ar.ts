@@ -405,6 +405,7 @@ export const ar = {
   "discuss.decision": "القرار",
   "discuss.actions": "إجراءات هذا الموضوع",
   "discuss.noActions": "لم تُسجّل إجراءات لهذا الموضوع بعد.",
+  "shell.menu": "القائمة",
 
   "avatar.legend": "اختر صورتك الرمزية",
   "avatar.hint": "تظهر بجانب اسمك. الملاحظات التي تنشرها بدون اسمك لا تظهرها أبدًا",

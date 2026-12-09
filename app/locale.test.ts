@@ -109,7 +109,9 @@ describe("language switcher", () => {
     assert.match(text, /name="returnTo" value="\/boards\/demo\?section=bad"/);
     assert.match(text, /<button[^>]*lang="ar"[^>]*>العربية<\/button>/);
     assert.match(text, /<button[^>]*aria-current="true"[^>]*lang="en"[^>]*>English<\/button>|<button[^>]*lang="en"[^>]*aria-current="true"[^>]*>English<\/button>/);
-    assert.match(text, /aria-label="Language"/);
+    // Named by its visible label, which the phone menu shows.
+    assert.match(text, /<form[^>]*action="\/locale"[^>]*aria-labelledby="locale-label"/);
+    assert.match(text, /<span id="locale-label"[^>]*>Language<\/span>/);
   });
 });
 
