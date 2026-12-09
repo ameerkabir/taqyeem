@@ -11,6 +11,7 @@ import { clientAddress } from "../../middleware/client-address.ts";
 import { boardMemberSessionKey } from "../../sessions.ts";
 import { MAX_BOARD_MEMBERS } from "../../data/limits.ts";
 import { JoinPage } from "./page.tsx";
+import { readAvatarField } from "../../data/avatars.ts";
 import { parseJoinForm, readJoinValues } from "./schema.ts";
 
 // Anyone with the board link may open the join form and join, whether the board is open or
@@ -111,6 +112,8 @@ export default createController(routes.joinBoard, {
         result = await context.models.joinBoard(
           board.id,
           parsed.value.displayName,
+          // Cosmetic, so never a reason to refuse: anything unknown is simply no avatar.
+          readAvatarField(data),
         );
       } catch (error) {
         console.error("joinBoard failed", error);

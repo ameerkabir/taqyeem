@@ -53,6 +53,7 @@ export async function createBoard(db: Database, input: CreateBoardInput) {
       boardId: board.id,
       displayName: input.organiserDisplayName,
       role: "organiser",
+      avatar: input.organiserAvatar,
     });
     let categories = await insertCategories(db, board.id, labels);
     return { board, organiser, categories };

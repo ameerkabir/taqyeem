@@ -7,6 +7,7 @@ import { routes } from "../../routes.ts";
 import { boardMemberSessionKey } from "../../sessions.ts";
 import { NewBoardPage } from "./page.tsx";
 import { parseNewBoardForm, readNewBoardValues } from "./schema.ts";
+import { readAvatarField } from "../../data/avatars.ts";
 import { defaultCategoryLabels } from "../../data/board-defaults.ts";
 import { CreateBoardError } from "../../models/boards/create.ts";
 import { clientAddress } from "../../middleware/client-address.ts";
@@ -54,6 +55,8 @@ export default createController(routes.newBoard, {
       try {
         created = await context.models.createBoard({
           ...parsed.value,
+          // Cosmetic, so never a reason to refuse: anything unknown is simply no avatar.
+          organiserAvatar: readAvatarField(data),
           categoryLabels: defaultCategoryLabels(context.i18n.t),
         });
         await createSession(context.db, created.board.id, {

@@ -4,6 +4,7 @@ import { numberLocaleFor } from "../../../../i18n/locales.ts";
 import { formatDate } from "../../../../i18n/format-date.ts";
 import { stages } from "../../../../models/guided/stages.ts";
 import type { WorkspaceView } from "./types.ts";
+import { MemberAvatars } from "../../../../ui/avatar.tsx";
 
 /** Board title, role, member count and the invitation link. */
 export function boardHeading(v: WorkspaceView) {
@@ -16,6 +17,11 @@ export function boardHeading(v: WorkspaceView) {
           {v.facilitator ? t("guided.facilitator") : t("guided.participant")} ·{" "}
           {t("guided.joined", { count: data.members.length })}
         </p>
+        <MemberAvatars
+          members={data.members}
+          label={t("guided.memberList")}
+          more={(count) => t("guided.moreMembers", { count })}
+        />
       </div>
       <div class="invitation-copy js-only">
         <button

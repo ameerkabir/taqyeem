@@ -32,6 +32,8 @@ export let members = table({
     // Normalised display_name, unique per board. Set by insertMember; nullable only because
     // of how the column was added (see 0006_member_name_key.sql).
     name_key: column.text().nullable(),
+    // A key from app/data/avatars.ts, or NULL (joined before avatars, or none chosen).
+    avatar: column.text().nullable(),
   },
 });
 

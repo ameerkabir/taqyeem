@@ -7,6 +7,7 @@ import { numberLocaleFor, type Locale } from "../../../i18n/locales.ts";
 import { createTranslator } from "../../../i18n/translator.ts";
 import { routes } from "../../../routes.ts";
 import { CommandForm, type CommandProps } from "./command-form.tsx";
+import { AuthorName } from "../../../ui/avatar.tsx";
 
 export interface NoteCardProps {
   data: ViewerPayload;
@@ -34,6 +35,7 @@ export function NoteCard(handle: Handle<NoteCardProps>) {
     let { data, locale, card, select = false, rootId = "" } = handle.props,
       state = data.state;
     let { t } = createTranslator(locale);
+    let author = data.members.find((m) => m.id === card.memberId);
     return (
       <article
         key={card.id}
@@ -64,13 +66,10 @@ export function NoteCard(handle: Handle<NoteCardProps>) {
             {data.categories.find((c) => c.id === card.categoryId)?.label}
           </bdi>
           <span>
-            {card.isAnonymous ? (
-              t("cards.anonymous")
-            ) : (
-              <bdi>
-                {data.members.find((m) => m.id === card.memberId)?.displayName}
-              </bdi>
-            )}
+            {/* An anonymous note never shows an avatar: it would name the author. */}
+            {card.isAnonymous
+              ? t("cards.anonymous")
+              : author && <AuthorName member={author} />}
             {!card.isAnonymous &&
               card.memberId === data.board.organiserMemberId && (
                 <> · {t("guided.facilitator")}</>
