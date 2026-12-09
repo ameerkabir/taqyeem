@@ -1,3 +1,4 @@
+import { MAX_BOARD_MEMBERS } from "../data/limits.ts";
 import * as assert from "remix/assert";
 import { describe, it } from "remix/test";
 import type { Card } from "../data/board.ts";
@@ -126,6 +127,29 @@ export function runBoardModelsContract(name: string, make: MakeModels) {
       assert.equal((await models.listMembers(board.id)).length, 2);
       let other = await models.createBoard({ ...input, title: "Other" });
       assert.ok((await models.joinBoard(other.board.id, "Pat"))?.ok);
+    });
+
+    it("stops at the member cap, even for simultaneous joins, and not on other boards", async () => {
+      let { models, board } = await start(make); // the organiser is the first member
+      for (let i = 2; i < MAX_BOARD_MEMBERS; i++) {
+        assert.ok((await models.joinBoard(board.id, `Member ${i}`))?.ok);
+      }
+      let last = await Promise.all(
+        ["A", "B", "C"].map((name) => models.joinBoard(board.id, name)),
+      );
+      assert.equal(last.filter((result) => result?.ok).length, 1);
+      assert.deepEqual(await models.joinBoard(board.id, "Late"), {
+        ok: false,
+        reason: "board_full",
+      });
+      // Full wins over a taken name.
+      assert.deepEqual(await models.joinBoard(board.id, "Member 2"), {
+        ok: false,
+        reason: "board_full",
+      });
+      assert.equal((await models.listMembers(board.id)).length, MAX_BOARD_MEMBERS);
+      let other = await models.createBoard({ ...input, title: "Other" });
+      assert.ok((await models.joinBoard(other.board.id, "Late"))?.ok);
     });
 
     it("reports a missing board", async () => {

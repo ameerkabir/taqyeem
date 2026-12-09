@@ -5,7 +5,7 @@ import {
   type Category,
   type Card,
 } from "./fake-board.ts";
-import { MAX_CARDS, WINDOW_MS } from "../data/limits.ts";
+import { MAX_BOARD_MEMBERS, MAX_CARDS, WINDOW_MS } from "../data/limits.ts";
 import type { BoardModels } from "../models/board-models.ts";
 import { memberNameKey } from "../models/members/name-key.ts";
 import { createFakeBoardStore, type FakeBoardStore } from "./fake-board-store.ts";
@@ -182,6 +182,9 @@ export function createFakeBoardModels(
       let key = memberNameKey(displayName);
       if (key === "") {
         throw new Error("A member name must contain a visible character");
+      }
+      if (store.members.filter((m) => m.boardId === boardId).length >= MAX_BOARD_MEMBERS) {
+        return { ok: false, reason: "board_full" };
       }
       if (
         store.members.some(

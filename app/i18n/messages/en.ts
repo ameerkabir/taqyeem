@@ -30,6 +30,9 @@ export const en = {
   "newBoard.error.saveFailed":
     "Something went wrong and the board was not created. Please try again",
 
+  "newBoard.error.rateLimited":
+    "Too many boards were created from your network. Please wait a minute and try again",
+
   "join.documentTitle": "Join a board",
   "join.heading": "Join {title}",
   "join.intro": "Enter your name to see the board and add notes",
@@ -45,6 +48,9 @@ export const en = {
   "join.error.nameRequired": "Please enter your name",
   "join.error.nameTaken":
     "That name is already used on this board. Try adding your last name or an initial",
+  "join.error.rateLimited":
+    "Too many join attempts from your network. Please wait a minute and try again",
+  "join.error.boardFull": "This board is full. It can take {max} members",
   "join.error.saveFailed":
     "Something went wrong and you were not added. Please try again",
 

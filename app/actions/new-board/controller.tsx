@@ -9,6 +9,7 @@ import { NewBoardPage } from "./page.tsx";
 import { parseNewBoardForm, readNewBoardValues } from "./schema.ts";
 import { defaultCategoryLabels } from "../../data/board-defaults.ts";
 import { CreateBoardError } from "../../models/boards/create.ts";
+import { clientAddress } from "../../middleware/client-address.ts";
 
 export default createController(routes.newBoard, {
   actions: {
@@ -34,6 +35,18 @@ export default createController(routes.newBoard, {
             }
           />,
           { status: 400 },
+        );
+      }
+
+      // Counted after validation: a rejected form writes nothing.
+      if (!(await context.rateLimits.createBoard(clientAddress(context.request)))) {
+        return context.render(
+          <NewBoardPage
+            i18n={context.i18n}
+            values={readNewBoardValues(data)}
+            submitError={context.i18n.t("newBoard.error.rateLimited")}
+          />,
+          { status: 429, headers: { "Retry-After": "60" } },
         );
       }
 

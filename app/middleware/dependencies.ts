@@ -12,6 +12,23 @@ export interface BoardEvents {
   changed(boardId: string, revision: number): Promise<void>;
 }
 
+/** Each method records one attempt and answers whether it may proceed. */
+export interface RateLimits {
+  createBoard(address: string): Promise<boolean>;
+  joinBoard(boardId: string, address: string): Promise<boolean>;
+}
+
+export const rateLimitsContext = createContextKey<RateLimits>();
+
+const unlimited: RateLimits = {
+  async createBoard() {
+    return true;
+  },
+  async joinBoard() {
+    return true;
+  },
+};
+
 export const boardEventsContext = createContextKey<BoardEvents>();
 
 const silentBoardEvents: BoardEvents = {
@@ -23,6 +40,8 @@ export interface AppDependencies {
   config: AppConfig;
   waitUntil: WaitUntil;
   boardEvents?: BoardEvents;
+  /** The Worker always supplies these; tests and local scripts may leave them out. */
+  rateLimits?: RateLimits;
 }
 
 export const databaseContext = createContextKey<Database>();
@@ -34,6 +53,7 @@ export function loadAppDependencies({
   config,
   waitUntil,
   boardEvents = silentBoardEvents,
+  rateLimits = unlimited,
 }: AppDependencies): Middleware<
   [
     { key: typeof databaseContext; value: Database; property: "db" },
@@ -44,6 +64,11 @@ export function loadAppDependencies({
       value: BoardEvents;
       property: "boardEvents";
     },
+    {
+      key: typeof rateLimitsContext;
+      value: RateLimits;
+      property: "rateLimits";
+    },
   ]
 > {
   return (context, next) => {
@@ -51,6 +76,7 @@ export function loadAppDependencies({
     context.set(appConfigContext, config, { property: "config" });
     context.set(waitUntilContext, waitUntil, { property: "waitUntil" });
     context.set(boardEventsContext, boardEvents, { property: "boardEvents" });
+    context.set(rateLimitsContext, rateLimits, { property: "rateLimits" });
     return next();
   };
 }

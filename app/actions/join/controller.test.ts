@@ -6,6 +6,7 @@ import { boards, categories, members } from "../../data/tables.ts";
 import { MAX_MEMBER_NAME_LENGTH } from "../../data/limits.ts";
 import { createAppRouter } from "../../router.ts";
 import { testDatabase } from "../../test/dependencies.ts";
+import { failMemberInsert } from "../../test/proxies.ts";
 
 const options = {
   sessionSecret: "test-only-session-secret",
@@ -173,20 +174,7 @@ describe("join form", () => {
   it("shows a retry message and keeps the name when saving fails", async () => {
     let db = await testDatabase();
     let { path } = await createBoard(db);
-    let failing = new Proxy(db, {
-      get(target, property) {
-        let value = Reflect.get(target, property, target);
-        if (property === "create") {
-          return async (table: unknown, ...rest: unknown[]) => {
-            if (table === members) {
-              throw new Error("simulated write failure");
-            }
-            return (value as (...a: unknown[]) => unknown).call(target, table, ...rest);
-          };
-        }
-        return typeof value === "function" ? value.bind(target) : value;
-      },
-    }) as Database;
+    let failing = failMemberInsert(db);
     let response = await call(failing, `${path}/join`, {
       method: "POST",
       headers: { "Accept-Language": "en" },

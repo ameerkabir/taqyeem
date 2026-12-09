@@ -4,6 +4,7 @@ import { describe, it } from "remix/test";
 import { createAppRouter, type AppContext } from "./router.ts";
 import { appConfigContext, waitUntilContext, databaseContext } from "./middleware/dependencies.ts";
 import { createRequestOptions } from "../server.ts";
+import { countingLimiter } from "./test/rate-limits.ts";
 import type { Database } from "remix/data-table";
 
 async function setup(appEnv = "test", db?: Database) {
@@ -14,7 +15,7 @@ async function setup(appEnv = "test", db?: Database) {
       pending.push(work);
     },
   };
-  let options = createRequestOptions({ APP_ENV: appEnv, SESSION_SECRET: "test-only-session-secret" }, execution, db ?? (await testDatabase()));
+  let options = createRequestOptions({ APP_ENV: appEnv, SESSION_SECRET: "test-only-session-secret", CREATE_BOARD_LIMIT: countingLimiter(100).binding, JOIN_BOARD_LIMIT: countingLimiter(100).binding }, execution, db ?? (await testDatabase()));
   return { router: createAppRouter(options), pending, options };
 }
 

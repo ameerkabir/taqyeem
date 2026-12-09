@@ -5,10 +5,14 @@ import { resolveLocale } from "./app/i18n/resolve.ts";
 import { createTranslator } from "./app/i18n/translator.ts";
 import { createBoardEvents } from "./bootstrap/board-events.ts";
 import { connectLive } from "./bootstrap/live.ts";
+import { createRateLimits } from "./bootstrap/rate-limits.ts";
 
 // Runtime values are narrowed here before entering the application.
 export function createRequestOptions(
-  env: Pick<Cloudflare.Env, "APP_ENV" | "SESSION_SECRET">,
+  env: Pick<
+    Cloudflare.Env,
+    "APP_ENV" | "SESSION_SECRET" | "CREATE_BOARD_LIMIT" | "JOIN_BOARD_LIMIT"
+  >,
   ctx: Pick<ExecutionContext, "waitUntil">,
   db: Database,
 ): AppRouterOptions {
@@ -20,6 +24,10 @@ export function createRequestOptions(
     sessionSecret: env.SESSION_SECRET,
     config: { appEnv: env.APP_ENV },
     waitUntil: ctx.waitUntil.bind(ctx),
+    rateLimits: createRateLimits({
+      createBoard: env.CREATE_BOARD_LIMIT,
+      joinBoard: env.JOIN_BOARD_LIMIT,
+    }),
   };
 }
 

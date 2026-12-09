@@ -15,5 +15,10 @@ export function recordCommand(
 ): NonNullable<SharedSession["recent"]> {
   const window = (recent?.[memberId] ?? []).filter((at) => at > now - windowMs);
   requireThat(window.length < commandsPerMinute, "rate", 429);
-  return { ...recent, [memberId]: [...window, now] };
+  // Drop everyone's expired entries, so the stored session does not keep them forever.
+  const live = Object.entries(recent ?? {}).flatMap(([id, times]) => {
+    const kept = times.filter((at) => at > now - windowMs);
+    return kept.length ? [[id, kept] as const] : [];
+  });
+  return { ...Object.fromEntries(live), [memberId]: [...window, now] };
 }

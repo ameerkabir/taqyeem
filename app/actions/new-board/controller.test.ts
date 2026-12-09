@@ -6,6 +6,7 @@ import { boards, categories, members } from "../../data/tables.ts";
 import { createAppRouter } from "../../router.ts";
 import { routes } from "../../routes.ts";
 import { testDatabase } from "../../test/dependencies.ts";
+import { failMemberInsert } from "../../test/proxies.ts";
 
 const options = {
   sessionSecret: "test-only-session-secret",
@@ -24,8 +25,11 @@ function submit(db: Database, fields: Record<string, string>, headers: Record<st
 }
 
 /** A database whose writes to the given tables (or deletes) fail, to simulate D1 errors. */
-function failing(db: Database, options: { create?: unknown[]; delete?: boolean }): Database {
-  return new Proxy(db, {
+function failing(
+  db: Database,
+  options: { create?: unknown[]; members?: boolean; delete?: boolean },
+): Database {
+  return new Proxy(options.members ? failMemberInsert(db) : db, {
     get(target, property) {
       let value = Reflect.get(target, property, target);
       // Rows are written with create (one row) or createMany (e.g. all the categories).
@@ -72,7 +76,7 @@ describe("new board action", () => {
 
   it("shows a retry message, keeps the typed values, and leaves no board when saving fails", async () => {
     let db = await testDatabase();
-    let response = await submit(failing(db, { create: [members] }), valid, {
+    let response = await submit(failing(db, { members: true }), valid, {
       "Accept-Language": "en",
     });
     assert.equal(response.status, 500);
@@ -95,14 +99,14 @@ describe("new board action", () => {
 
   it("can be retried after a failure", async () => {
     let db = await testDatabase();
-    assert.equal((await submit(failing(db, { create: [members] }), valid)).status, 500);
+    assert.equal((await submit(failing(db, { members: true }), valid)).status, 500);
     assert.equal((await submit(db, valid)).status, 303);
     assert.equal((await db.findMany(boards)).length, 1);
   });
 
   it("still reports a retry page when cleanup fails too, without leaking the error", async () => {
     let db = await testDatabase();
-    let response = await submit(failing(db, { create: [members], delete: true }), valid, {
+    let response = await submit(failing(db, { members: true, delete: true }), valid, {
       "Accept-Language": "en",
     });
     assert.equal(response.status, 500);
