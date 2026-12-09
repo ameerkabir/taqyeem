@@ -21,6 +21,8 @@ export interface VoteResult {
 export interface CreateBoardInput {
   title: string;
   organiserDisplayName: string;
+  /** A key from data/avatars.ts; anything else is stored as no avatar. */
+  organiserAvatar?: string | null;
   /** Stored verbatim as category labels, in the creator's language. */
   categoryLabels: readonly string[];
 }
@@ -54,7 +56,11 @@ export interface BoardModels {
   createCard(card: Card, submissionId: string): Promise<CreateCardResult>;
   listMembers(boardId: string): Promise<Member[]>;
   /** Adds a participant. The caller records the returned member in the viewer's session. */
-  joinBoard(boardId: string, displayName: string): Promise<JoinBoardResult | null>;
+  joinBoard(
+    boardId: string,
+    displayName: string,
+    avatar?: string | null,
+  ): Promise<JoinBoardResult | null>;
   listViewerVotes(boardId: string): Promise<string[]>;
   getViewerMemberId(boardId: string): Promise<string | null>;
 

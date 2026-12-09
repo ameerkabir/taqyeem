@@ -8,6 +8,7 @@ import {
 import { MAX_BOARD_MEMBERS, MAX_CARDS, WINDOW_MS } from "../data/limits.ts";
 import type { BoardModels } from "../models/board-models.ts";
 import { memberNameKey } from "../models/members/name-key.ts";
+import { isAvatarKey } from "../data/avatars.ts";
 import { createFakeBoardStore, type FakeBoardStore } from "./fake-board-store.ts";
 
 // Shared between requests in this Worker instance, just like the demo cards.
@@ -32,7 +33,12 @@ export function createFakeBoardModels(
   }
 
   return {
-    createBoard: async ({ title, organiserDisplayName, categoryLabels }) => {
+    createBoard: async ({
+      title,
+      organiserDisplayName,
+      organiserAvatar,
+      categoryLabels,
+    }) => {
       let boardId = crypto.randomUUID();
       let organiserId = crypto.randomUUID();
 
@@ -49,6 +55,7 @@ export function createFakeBoardModels(
         id: organiserId,
         boardId,
         displayName: organiserDisplayName,
+        avatar: isAvatarKey(organiserAvatar) ? organiserAvatar : null,
       };
 
       let categories: Category[] = categoryLabels.map(
@@ -174,7 +181,7 @@ export function createFakeBoardModels(
     listMembers: async (boardId: string) =>
       store.members.filter((m) => m.boardId === boardId),
 
-    joinBoard: async (boardId, displayName) => {
+    joinBoard: async (boardId, displayName, avatar) => {
       let board = store.boards.get(boardId);
       if (!board) {
         return null;
@@ -197,6 +204,7 @@ export function createFakeBoardModels(
         id: crypto.randomUUID(),
         boardId,
         displayName: displayName.trim(),
+        avatar: isAvatarKey(avatar) ? avatar : null,
       };
       store.members.push(member);
       return { ok: true, member };

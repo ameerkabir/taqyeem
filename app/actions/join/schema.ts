@@ -3,6 +3,7 @@ import * as checks from "remix/data-schema/checks";
 import { MAX_MEMBER_NAME_LENGTH } from "../../data/limits.ts";
 import type { Translator } from "../../i18n/translator.ts";
 import { memberNameKey } from "../../models/members/name-key.ts";
+import { readAvatarField } from "../../data/avatars.ts";
 
 const joinForm = s.object({
   displayName: s
@@ -15,7 +16,10 @@ const joinForm = s.object({
 
 export function readJoinValues(data: FormData) {
   let name = data.get("displayName");
-  return { displayName: typeof name === "string" ? name : "" };
+  return {
+    displayName: typeof name === "string" ? name : "",
+    avatar: readAvatarField(data),
+  };
 }
 
 export function parseJoinForm(data: FormData, t: Translator["t"]) {

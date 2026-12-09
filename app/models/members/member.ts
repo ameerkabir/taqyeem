@@ -2,6 +2,7 @@ import { sql, type Database } from "remix/data-table";
 import { members } from "../../data/tables.ts";
 import { MAX_BOARD_MEMBERS, MAX_MEMBER_NAME_LENGTH } from "../../data/limits.ts";
 import { memberNameKey } from "./name-key.ts";
+import { isAvatarKey } from "../../data/avatars.ts";
 
 export type MemberRole = "organiser" | "participant";
 
@@ -28,7 +29,13 @@ export class BoardFullError extends Error {
  */
 export async function insertMember(
   db: Database,
-  input: { boardId: string; displayName: string; role: MemberRole },
+  input: {
+    boardId: string;
+    displayName: string;
+    role: MemberRole;
+    /** A key from data/avatars.ts; anything else is stored as no avatar. */
+    avatar?: string | null;
+  },
 ) {
   // The CHECK cannot reject whitespace-only names, so trim here as well as in the form.
   let displayName = input.displayName.trim();
@@ -41,14 +48,23 @@ export async function insertMember(
     throw new Error("A member name is too long");
   }
 
+  let avatar = isAvatarKey(input.avatar) ? input.avatar : null;
+
   let id: string = crypto.randomUUID();
   let inserted;
   try {
     // One statement, so simultaneous joins cannot overshoot the member cap, and no separate
     // read that could fail after the member was already added.
+    // Without an avatar the column is left out, so the insert also works on a schema from
+    // before 0014 (the migration tests replay older schemas with this code).
     inserted = await db.exec(
-      sql`INSERT INTO members (id, board_id, display_name, name_key, role)
+      avatar === null
+        ? sql`INSERT INTO members (id, board_id, display_name, name_key, role)
           SELECT ${id}, ${input.boardId}, ${displayName}, ${nameKey}, ${input.role}
+          WHERE (SELECT COUNT(*) FROM members WHERE board_id = ${input.boardId}) < ${MAX_BOARD_MEMBERS}
+          RETURNING id`
+        : sql`INSERT INTO members (id, board_id, display_name, name_key, role, avatar)
+          SELECT ${id}, ${input.boardId}, ${displayName}, ${nameKey}, ${input.role}, ${avatar}
           WHERE (SELECT COUNT(*) FROM members WHERE board_id = ${input.boardId}) < ${MAX_BOARD_MEMBERS}
           RETURNING id`,
     );
@@ -71,6 +87,7 @@ export async function insertMember(
     display_name: displayName,
     name_key: nameKey,
     role: input.role,
+    avatar,
   };
 }
 

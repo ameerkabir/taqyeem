@@ -25,6 +25,7 @@ describe("joinBoard", () => {
       id: result.member.id,
       boardId: board.id,
       displayName: "ريم",
+      avatar: null,
     });
     assert.equal((await findMember(db, result.member.id))?.role, "participant");
   });
