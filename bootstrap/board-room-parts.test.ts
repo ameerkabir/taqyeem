@@ -63,11 +63,13 @@ describe("board room adapters", () => {
         },
       }),
     } as unknown as Parameters<typeof createBoardPasscodes>[0];
-    await createBoardPasscodes(rooms).verify("board-1", "203.0.113.5", "guess", "hash");
+    await createBoardPasscodes(rooms, "k1").verify("board-1", "203.0.113.5", "guess", "hash");
     await createBoardEvents(rooms).accessChanged("board-1", 4);
-    let fingerprint = await addressFingerprint("board-1", "203.0.113.5");
+    let fingerprint = await addressFingerprint("k1", "board-1", "203.0.113.5");
     assert.ok(!fingerprint.includes("203.0.113.5"));
-    assert.notEqual(fingerprint, await addressFingerprint("board-2", "203.0.113.5"));
+    assert.notEqual(fingerprint, await addressFingerprint("k1", "board-2", "203.0.113.5"));
+    // Without the secret the value cannot be reproduced.
+    assert.notEqual(fingerprint, await addressFingerprint("k2", "board-1", "203.0.113.5"));
     assert.deepEqual(calls, [["board-1", fingerprint, "guess", "hash"], ["board-1", 4]]);
   });
 });

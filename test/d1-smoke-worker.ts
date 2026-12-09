@@ -7,6 +7,8 @@ import {readSession,createSession as createGuidedSession,commandSession,topics,C
 import {createDatabaseSessionStorage} from "../app/session-storage.ts";
 import {createSession} from "remix/session";
 // Test-only Worker. Never mapped into the application or deployed.
+import type { BoardRoom } from "../bootstrap/board-room.ts";
+export { BoardRoom } from "../bootstrap/board-room.ts";
 import { column as c, table, and, or, between, inList, notInList, ne, gt, gte, lt, lte, like, ilike, isNull, notNull } from "remix/data-table";
 import { createRouter } from "remix/router";
 import { openDatabase } from "../bootstrap/database.ts";
@@ -314,6 +316,43 @@ export default {
         sourceNotes: 2,
       });
     });
+    router.post("/room-smoke", async () => {
+      let room = env.BOARD_ROOM.getByName(crypto.randomUUID());
+      let hash = await room.hashPasscode("right-one");
+      check((await room.verifyPasscode("a", "right-one", hash)) === "ok", "room accepts the passcode");
+      let guesses = await Promise.all(
+        Array.from({ length: 25 }, () => room.verifyPasscode("a", "wrong-one", hash)),
+      );
+      check(
+        guesses.filter((r) => r === "wrong").length === 10 &&
+          guesses.filter((r) => r === "limited").length === 15,
+        `room counts simultaneous guesses: ${guesses}`,
+      );
+      check((await room.verifyPasscode("a", "right-one", hash)) === "limited", "room keeps refusing");
+      check((await room.verifyPasscode("b", "right-one", hash)) === "ok", "another address is free");
+
+      let upgrade = (version: number) =>
+        room.fetch("https://room.invalid/live", {
+          headers: { Upgrade: "websocket", "X-Live-Passcode-Version": String(version) },
+        });
+      let first = await upgrade(1);
+      check(first.status === 101 && first.webSocket, "room accepts a current socket");
+      let messages: string[] = [];
+      first.webSocket.accept();
+      first.webSocket.addEventListener("message", (event) => messages.push(String(event.data)));
+      await room.accessChanged(2);
+      for (let i = 0; i < 50 && !messages.length; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      }
+      check(messages[0] === '{"access":"ended"}', "room tells an old socket its access ended");
+      // Authorised before the change, arriving after it.
+      check((await upgrade(1)).status === 403, "room refuses a late socket with an old version");
+      let current = await upgrade(2);
+      check(current.status === 101, "room accepts the new version");
+      current.webSocket!.accept();
+      current.webSocket!.close();
+      return Response.json({ ok: true, room: true });
+    });
     return router.fetch(request);
   },
-} satisfies ExportedHandler<{ DB: D1Database }>;
+} satisfies ExportedHandler<{ DB: D1Database; BOARD_ROOM: DurableObjectNamespace<BoardRoom> }>;

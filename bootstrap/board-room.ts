@@ -25,11 +25,6 @@ export class BoardRoom extends DurableObject {
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  // Completes the closing handshake, whichever side started it.
-  webSocketClose(socket: WebSocket): void {
-    socket.close();
-  }
-
   async boardChanged(boardId: string, revision: number): Promise<void> {
     for (let socket of this.ctx.getWebSockets()) {
       if (socket.readyState !== 1 /* open */) {

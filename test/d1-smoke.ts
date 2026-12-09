@@ -97,6 +97,11 @@ try {
     assert.equal(JSON.parse(body).guided, true);
     console.log(`Local D1 guided smoke ${attempt + 1}: ${body}`);
   }
+  let room = await fetch(`http://127.0.0.1:${port}/room-smoke`, { method: "POST" });
+  let roomBody = await room.text();
+  assert.equal(room.status, 200, `${roomBody}\n${output}`);
+  assert.equal(JSON.parse(roomBody).room, true);
+  console.log(`Local board room smoke: ${roomBody}`);
 } finally {
   child.kill("SIGTERM");
   await new Promise<void>((resolve) => {

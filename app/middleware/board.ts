@@ -41,7 +41,13 @@ function passcodeRequired(
 ) {
   let { request } = context;
   let wantsJson = request.headers.get("Accept")?.includes("application/json");
-  if ((request.method === "GET" || request.method === "HEAD") && !wantsJson) {
+  // A native form post is a navigation, so it can be sent to the form too. A script's fetch
+  // is not: it would follow the redirect and receive a page where it expects data.
+  let navigation =
+    request.method === "GET" ||
+    request.method === "HEAD" ||
+    request.headers.get("Sec-Fetch-Mode") === "navigate";
+  if (navigation && !wantsJson) {
     let url = new URL(request.url);
     let section = url.searchParams.get("section") ?? url.searchParams.get("category");
     let href = routes.passcode.index.href({ boardId });

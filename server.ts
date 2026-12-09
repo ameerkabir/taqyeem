@@ -42,7 +42,7 @@ async function respond(
     let router = createAppRouter({
       ...createRequestOptions(env, ctx, openDatabase(env.DB)),
       boardEvents: createBoardEvents(env.BOARD_ROOM),
-      passcodes: createBoardPasscodes(env.BOARD_ROOM),
+      passcodes: createBoardPasscodes(env.BOARD_ROOM, env.SESSION_SECRET),
     });
 
     let live = connectLive(request, env.BOARD_ROOM, (check) => {

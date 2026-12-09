@@ -141,9 +141,50 @@ describe("a board with a passcode", () => {
       assert.equal(json.status, 403, `JSON ${label}`);
       assertNothingLeaks(await json.text());
     }
-    for (let method of ["HEAD"]) {
-      assert.equal((await owner.request(`/boards/${boardId}`, { method })).status, 303);
+    let encoded = `/boards/%${boardId.charCodeAt(0).toString(16)}${boardId.slice(1)}`;
+    for (let route of list.filter((r) => r.method === "GET")) {
+      assert.equal((await owner.request(route.path, { method: "HEAD" })).status, 303, route.name);
+      let spelled = await owner.request(route.path.replace(`/boards/${boardId}`, encoded));
+      assert.equal(spelled.status, 303, `encoded ${route.name}`);
+      assertNothingLeaks(await spelled.text());
     }
+  });
+
+  it("sends a native form post to the passcode form, but not a script's fetch", async () => {
+    let { board, visitor } = await app();
+    let { path } = await board();
+    let post = (mode: string) =>
+      visitor().request(`${path}/join`, {
+        fields: { displayName: "Pat" },
+        headers: { "Sec-Fetch-Mode": mode, "Sec-Fetch-Site": "same-origin" },
+      });
+    let native = await post("navigate");
+    assert.equal(native.status, 303);
+    assert.equal(native.headers.get("Location"), `${path}/passcode`);
+    let fetched = await post("cors");
+    assert.equal(fetched.status, 403);
+    assert.equal(fetched.headers.get("X-Access-Reason"), "passcode_required");
+  });
+
+  it("does not accept the session cookie as proof of the passcode", async () => {
+    let { board, visitor } = await app();
+    let { owner, path } = await board();
+    let intruder = visitor();
+    intruder.jar.set("taqyeem_board", owner.jar.get("taqyeem_session")!);
+    assert.equal((await intruder.request(`${path}/join`)).status, 303);
+  });
+
+  it("limits the whole board across addresses", async () => {
+    let { board, visitor } = await app();
+    let { path } = await board();
+    let from = (ip: string, passcode: string) =>
+      visitor().request(`${path}/passcode`, { fields: { passcode }, headers: { "CF-Connecting-IP": ip } });
+    let results = await Promise.all(
+      Array.from({ length: 110 }, (_, i) => from(`198.51.100.${i}`, "wrong-guess")),
+    );
+    assert.equal(results.filter((r) => r.status === 403).length, 100);
+    assert.equal(results.filter((r) => r.status === 429).length, 10);
+    assert.equal((await from("203.0.113.9", code)).status, 429);
   });
 
   it("changes nothing when refused", async () => {
@@ -279,8 +320,45 @@ describe("a board with a passcode", () => {
     assert.equal((await guest.request(path)).status, 200);
   });
 
+  it("still ends old access when closing sockets fails", async () => {
+    let db = await testDatabase();
+    let passcodes = createLocalPasscodes();
+    let router = () =>
+      createAppRouter({
+        db,
+        sessionSecret: secret,
+        config: { appEnv: "test" },
+        waitUntil() {},
+        passcodes,
+        boardEvents: {
+          async changed() {},
+          async accessChanged() {
+            throw new Error("room unavailable");
+          },
+        },
+      });
+    let owner = visitor(router);
+    let created = await owner.request("/boards/new", {
+      fields: { title, organiserDisplayName: "Sam", passcode: code },
+    });
+    let path = created.headers.get("Location")!;
+    let guest = visitor(router);
+    await guest.request(`${path}/passcode`, { fields: { passcode: code } });
+    let logged = console.error;
+    console.error = () => {};
+    try {
+      let changed = await owner.request(`${path}/passcode/settings`, {
+        fields: { intent: "set", passcode: "brand-new-code" },
+      });
+      assert.equal(changed.status, 303);
+    } finally {
+      console.error = logged;
+    }
+    assert.equal((await guest.request(`${path}/join`)).status, 303);
+  });
+
   it("opens to anyone with the link once removed, and never revives old cookies", async () => {
-    let { board, unlock, visitor } = await app();
+    let { board, unlock, visitor, revoked } = await app();
     let { owner, path } = await board();
     let guest = visitor();
     await unlock(guest, path);
@@ -288,6 +366,8 @@ describe("a board with a passcode", () => {
       (await owner.request(`${path}/passcode/settings`, { fields: { intent: "remove" } })).status,
       303,
     );
+    // Removing opens access, so there is nothing to close.
+    assert.deepEqual(revoked, []);
     assert.equal((await visitor().request(`${path}/join`)).status, 200);
     assert.equal((await visitor().request(`${path}/passcode`)).status, 303);
     await owner.request(`${path}/passcode/settings`, { fields: { intent: "set", passcode: code } });

@@ -23,8 +23,8 @@
 
 10 wrong tries per 10 minutes per board and network address, and 100 per hour per board.
 Right answers are not counted. Counted in the board's Durable Object, one check at a time, so
-simultaneous guesses cannot outrun the count. The object stores a SHA-256 of board id and
-address, and deletes it by alarm after an hour. The Rate Limiting binding was not used here:
+simultaneous guesses cannot outrun the count. The object stores an HMAC of board id and
+address, keyed with `SESSION_SECRET`, and deletes it by alarm after an hour. The Rate Limiting binding was not used here:
 it is approximate and its longest window is a minute.
 
 ## Why hashing runs in the Durable Object
@@ -45,6 +45,12 @@ an escaped path cannot open a second room. Sockets only ever carried revision nu
 
 ## Consequences
 
+- **Do not roll back to a release from before this one while any board has a passcode.**
+  Earlier code does not read `board_passcodes`, so those boards would be open, silently.
+- Code deployed before migration 0014 answers every board route with `500`.
+- Native form posts are redirected to the form using `Sec-Fetch-Mode`; browsers without it
+  see a plain refusal.
+- After the board-wide limit, `Retry-After` still says ten minutes although it can be an hour.
 - A facilitator who loses the passcode and the cookie cannot get back in; nothing resets it.
 - Anyone with a board link can use up the board-wide allowance and stop others entering the
   passcode for up to an hour. People already in are unaffected.
