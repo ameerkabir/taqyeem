@@ -64,8 +64,8 @@ describe("organiser badge on notes", () => {
     let html = await (await w.call(`${w.path}/cards?section=${w.categoryId}`, { cookie: w.participant, headers: { "Accept-Language": "en" } })).text();
     // One badge, directly after the organiser's name and never after the participant's.
     assert.equal((html.match(/>Organiser</g) ?? []).length, 1);
-    assert.match(html, /Sam(?:<!--[^>]*-->)?\s*<span[^>]*>Organiser<\/span>/);
-    assert.doesNotMatch(html, /Pat(?:<!--[^>]*-->)?\s*<span[^>]*>Organiser<\/span>/);
+    assert.match(html, /Sam<\/bdi><\/span>(?:<!--[^>]*-->)?\s*<span[^>]*>Organiser<\/span>/);
+    assert.doesNotMatch(html, /Pat<\/bdi><\/span>(?:<!--[^>]*-->)?\s*<span[^>]*>Organiser<\/span>/);
   });
 
   it("does not reveal the organiser on an anonymous note", async () => {
@@ -75,6 +75,8 @@ describe("organiser badge on notes", () => {
     assert.ok(html.includes("secret organiser note"));
     assert.ok(!html.includes(">Organiser<"));
     assert.ok(!html.includes("Sam"));
+    // Nor their avatar or initial: it would name them as surely as their name.
+    assert.ok(!html.includes("data-avatar"));
   });
 
   it("is shown in Arabic", async () => {

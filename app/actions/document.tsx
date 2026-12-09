@@ -60,14 +60,39 @@ export function Document(handle: Handle<DocumentProps>) {
             >
               <Logo />
             </a>
-            <div class="shell-preferences">
+            {/* Phones get a ☰ button that opens the preferences as a popover: the browser
+                handles opening, Esc, tapping outside and aria-expanded, with no script. Wider
+                screens, and browsers without popovers, show the same controls inline
+                (final.css, "Site menu"), so they are never in the page twice. */}
+            <button
+              type="button"
+              class="menu-toggle"
+              popovertarget="site-menu"
+              aria-label={i18n.t("shell.menu")}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              >
+                <path class="menu-icon-open" d="M4 7h16M4 12h16M4 17h16" />
+                <path class="menu-icon-close" d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+            <div id="site-menu" class="shell-preferences" popover="auto">
               <form
                 class="appearance"
                 method="post"
                 action="/appearance"
                 data-appearance-form
-                aria-label={i18n.t("guided.appearance")}
+                aria-labelledby="appearance-label"
               >
+                <span id="appearance-label" class="menu-label">
+                  {i18n.t("guided.appearance")}
+                </span>
                 <input type="hidden" name="returnTo" value={i18n.returnTo} />
                 <button
                   type="submit"

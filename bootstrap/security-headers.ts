@@ -11,6 +11,10 @@ export function withSecurityHeaders(request: Request, response: Response): Respo
 
   let url = new URL(request.url);
   let secure = url.protocol === "https:";
+  // A URL host may contain ";" or "'", which would add directives to the policy.
+  let socket = /^[a-z0-9.\-\[\]:]+$/.test(url.host)
+    ? ` ${secure ? "wss" : "ws"}://${url.host}`
+    : "";
   let headers = new Headers(response.headers);
   headers.set(
     "Content-Security-Policy",
@@ -24,7 +28,7 @@ export function withSecurityHeaders(request: Request, response: Response): Respo
       "img-src 'self'",
       "manifest-src 'self'",
       // The explicit socket origin is for browsers whose 'self' does not cover ws/wss.
-      `connect-src 'self' ${secure ? "wss" : "ws"}://${url.host}`,
+      `connect-src 'self'${socket}`,
       "form-action 'self'",
       "frame-ancestors 'none'",
       "base-uri 'none'",

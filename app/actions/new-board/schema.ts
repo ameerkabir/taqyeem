@@ -9,6 +9,7 @@ import {
 import { normalizePasscode, passcodeLengthError } from "../../models/passcodes/hash.ts";
 import type { Translator } from "../../i18n/translator.ts";
 import { memberNameKey } from "../../models/members/name-key.ts";
+import { readAvatarField } from "../../data/avatars.ts";
 
 const newBoardForm = s.object({
   title: s
@@ -35,6 +36,7 @@ export function readNewBoardValues(data: FormData) {
     title: typeof title === "string" ? title : "",
     organiserDisplayName:
       typeof organiserDisplayName === "string" ? organiserDisplayName : "",
+    organiserAvatar: readAvatarField(data),
   };
 }
 

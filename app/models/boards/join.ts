@@ -24,6 +24,7 @@ export async function joinBoard(
   db: Database,
   boardId: string,
   displayName: string,
+  avatar?: string | null,
 ): Promise<JoinBoardResult | null> {
   let board = await loadBoard(db, boardId);
   if (!board) {
@@ -31,10 +32,20 @@ export async function joinBoard(
   }
 
   try {
-    let row = await insertMember(db, { boardId, displayName, role: "participant" });
+    let row = await insertMember(db, {
+      boardId,
+      displayName,
+      role: "participant",
+      avatar,
+    });
     return {
       ok: true,
-      member: { id: row.id, boardId: row.board_id, displayName: row.display_name },
+      member: {
+        id: row.id,
+        boardId: row.board_id,
+        displayName: row.display_name,
+        avatar: row.avatar,
+      },
     };
   } catch (error) {
     // Names are unique per board (normalised), including the organiser's.

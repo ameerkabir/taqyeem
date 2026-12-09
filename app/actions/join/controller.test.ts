@@ -7,6 +7,7 @@ import { MAX_MEMBER_NAME_LENGTH } from "../../data/limits.ts";
 import { createAppRouter } from "../../router.ts";
 import { testDatabase } from "../../test/dependencies.ts";
 import { failMemberInsert } from "../../test/proxies.ts";
+import { findAvatar } from "../../data/avatars.ts";
 
 const options = {
   sessionSecret: "test-only-session-secret",
@@ -25,7 +26,7 @@ async function call(db: Database, path: string, init: RequestInit & { cookie?: s
     new Request(origin + path, {
       ...rest,
       headers,
-      body: fields ? new URLSearchParams(fields) : undefined,
+      ...(fields ? { body: new URLSearchParams(fields) } : {}),
     }),
   );
   await response.clone().text();
@@ -446,5 +447,87 @@ describe("join invitation", () => {
       invitationFor(legacy, members, en).stage,
       en("board.status.meeting"),
     );
+  });
+});
+
+describe("avatars", () => {
+  async function avatarOf(db: Database, displayName: string) {
+    return (await db.findOne(members, { where: { display_name: displayName } }))?.avatar;
+  }
+
+  it("offers every avatar with one non-living one already chosen, without JavaScript", async () => {
+    let db = await testDatabase();
+    let { path } = await createBoard(db);
+    let html = await (await call(db, `${path}/join`)).text();
+    let radios = html.match(/<input type="radio" name="avatar"[^>]*>/g) ?? [];
+    assert.ok(radios.length > 30);
+    let checked = radios.filter((r) => /\schecked/.test(r));
+    assert.equal(checked.length, 1);
+    let value = checked[0].match(/value="([^"]+)"/)![1];
+    assert.equal(findAvatar(value)?.group, "things");
+  });
+
+  it("stores the chosen avatar and shows it to the team", async () => {
+    let db = await testDatabase();
+    let { path } = await createBoard(db);
+    let joined = await call(db, `${path}/join`, {
+      method: "POST",
+      fields: { displayName: "Pat", avatar: "camel" },
+    });
+    assert.equal(joined.status, 303);
+    assert.equal(await avatarOf(db, "Pat"), "camel");
+    let session = (await (
+      await call(db, `${path}/session`, { cookie: sessionCookie(joined) })
+    ).json()) as { members: { displayName: string; avatar?: string | null }[] };
+    assert.equal(session.members.find((m) => m.displayName === "Pat")?.avatar, "camel");
+  });
+
+  it("joins without an avatar when the one sent is unknown, repeated or missing", async () => {
+    let db = await testDatabase();
+    let { path } = await createBoard(db);
+    let forged = await call(db, `${path}/join`, {
+      method: "POST",
+      fields: { displayName: "Pat", avatar: "<script>" },
+    });
+    assert.equal(forged.status, 303);
+    assert.equal(await avatarOf(db, "Pat"), null);
+
+    let repeated = await call(db, `${path}/join`, {
+      method: "POST",
+      body: "displayName=Lin&avatar=camel&avatar=lion",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    });
+    assert.equal(repeated.status, 303);
+    assert.equal(await avatarOf(db, "Lin"), null);
+
+    let none = await call(db, `${path}/join`, { method: "POST", fields: { displayName: "Kim" } });
+    assert.equal(none.status, 303);
+    assert.equal(await avatarOf(db, "Kim"), null);
+  });
+
+  it("keeps the chosen avatar when the form is re-shown after an invalid name", async () => {
+    let db = await testDatabase();
+    let { path } = await createBoard(db);
+    let response = await call(db, `${path}/join`, {
+      method: "POST",
+      fields: { displayName: "   ", avatar: "giraffe" },
+    });
+    assert.equal(response.status, 400);
+    let html = await response.text();
+    let checked = (html.match(/<input type="radio" name="avatar"[^>]*>/g) ?? []).filter((r) =>
+      /\schecked/.test(r),
+    );
+    assert.equal(checked.length, 1);
+    assert.match(checked[0], /value="giraffe"/);
+  });
+
+  it("stores the organiser's avatar when a board is created", async () => {
+    let db = await testDatabase();
+    let response = await call(db, "/boards/new", {
+      method: "POST",
+      fields: { title: "Board", organiserDisplayName: "Rana", avatar: "palm" },
+    });
+    assert.equal(response.status, 303);
+    assert.equal(await avatarOf(db, "Rana"), "palm");
   });
 });

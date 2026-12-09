@@ -3,7 +3,7 @@
 ## Decision
 
 - Optional per board, set at creation or by the facilitator later. Existing boards have none.
-- Stored in `board_passcodes` (migration 0014), a table of its own so earlier code never reads
+- Stored in `board_passcodes` (migration 0015), a table of its own so earlier code never reads
   it and the hash can never ride along in `Board`.
 - PBKDF2-SHA256, 100,000 iterations, 16-byte salt per hash; compared without early exit.
   6 to 64 characters. Arabic and Persian digits count as the same digits.
@@ -47,7 +47,7 @@ an escaped path cannot open a second room. Sockets only ever carried revision nu
 
 - **Do not roll back to a release from before this one while any board has a passcode.**
   Earlier code does not read `board_passcodes`, so those boards would be open, silently.
-- Code deployed before migration 0014 answers every board route with `500`.
+- Code deployed before migration 0015 answers every board route with `500`.
 - Native form posts are redirected to the form using `Sec-Fetch-Mode`; browsers without it
   see a plain refusal.
 - After the board-wide limit, `Retry-After` still says ten minutes although it can be an hour.

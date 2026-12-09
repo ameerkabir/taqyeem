@@ -1,4 +1,6 @@
 import { Document } from "../document.tsx";
+import { AvatarPicker } from "../../ui/avatar-picker.tsx";
+import { randomDefaultAvatar } from "../../data/avatars.ts";
 import { routes } from "../../routes.ts";
 import type { Handle } from "remix/component";
 import type { I18n } from "../../middleware/locale.ts";
@@ -24,7 +26,11 @@ import {
 
 interface NewBoardPageProps {
   i18n: I18n;
-  values?: { title: string; organiserDisplayName: string };
+  values?: {
+    title: string;
+    organiserDisplayName: string;
+    organiserAvatar?: string | null;
+  };
   titleError?: string;
   organiserNameError?: string;
   passcodeError?: string;
@@ -146,6 +152,11 @@ export function NewBoardPage(handle: Handle<NewBoardPageProps>) {
                   {passcodeError}
                 </p>
               )}
+              <AvatarPicker
+                i18n={i18n}
+                idPrefix="organiser"
+                selected={values?.organiserAvatar ?? randomDefaultAvatar()}
+              />
 
               <details>
                 <summary>{t("newBoard.categoriesHeading")}</summary>

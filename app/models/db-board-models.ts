@@ -39,6 +39,7 @@ export function createDbBoardModels(
         id: created.organiser.id,
         boardId: created.organiser.board_id,
         displayName: created.organiser.display_name,
+        avatar: created.organiser.avatar,
       };
       return { board, organiser };
     },
@@ -53,7 +54,8 @@ export function createDbBoardModels(
 
     listCategories: (boardId) => loadCategories(db, boardId),
     listMembers: (boardId) => loadMembers(db, boardId),
-    joinBoard: (boardId, displayName) => joinBoard(db, boardId, displayName),
+    joinBoard: (boardId, displayName, avatar) =>
+      joinBoard(db, boardId, displayName, avatar),
 
     listCards: (boardId) => listCards(db, boardId),
     getCard: (boardId, cardId) => getCard(db, boardId, cardId),

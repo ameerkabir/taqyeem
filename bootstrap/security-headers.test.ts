@@ -97,6 +97,12 @@ describe("security headers", () => {
     }
   });
 
+  it("never let the requested host add to the policy", () => {
+    let response = withSecurityHeaders(new Request("https://a;sandbox/x"), new Response("x"));
+    assert.equal(directives(response).get("connect-src"), "'self'");
+    assert.ok(!directives(response).has("sandbox"));
+  });
+
   it("return a WebSocket upgrade untouched", () => {
     let upgrade = { status: 101 } as Response;
     let request = new Request("https://qulrayak.com/boards/x/live");
@@ -147,6 +153,7 @@ describe("security headers", () => {
     }
   });
 
+  // Pins the reason recorded in docs/decisions/0009, not the header itself (checked above).
   it("is why the referrer policy is not no-referrer: Origin null is refused", async () => {
     // What a browser without Sec-Fetch-Site would send from a form under no-referrer.
     let response = await fetchWorker("https://qulrayak.com/appearance", {
