@@ -405,4 +405,5 @@ export const ar = {
   "discuss.decision": "القرار",
   "discuss.actions": "إجراءات هذا الموضوع",
   "discuss.noActions": "لم تُسجّل إجراءات لهذا الموضوع بعد.",
+  "shell.menu": "القائمة",
 } as const satisfies CatalogueShape;

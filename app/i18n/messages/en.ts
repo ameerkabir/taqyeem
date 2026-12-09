@@ -397,4 +397,5 @@ export const en = {
   "discuss.decision": "Decision",
   "discuss.actions": "Actions for this topic",
   "discuss.noActions": "No actions recorded for this topic yet.",
+  "shell.menu": "Menu",
 } as const;
