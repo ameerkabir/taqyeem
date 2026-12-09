@@ -6,6 +6,7 @@ import { createTranslator } from "./app/i18n/translator.ts";
 import { createBoardEvents } from "./bootstrap/board-events.ts";
 import { connectLive } from "./bootstrap/live.ts";
 import { createRateLimits } from "./bootstrap/rate-limits.ts";
+import { withSecurityHeaders } from "./bootstrap/security-headers.ts";
 
 // Runtime values are narrowed here before entering the application.
 export function createRequestOptions(
@@ -31,32 +32,40 @@ export function createRequestOptions(
   };
 }
 
+async function respond(
+  request: Request,
+  env: Cloudflare.Env,
+  ctx: ExecutionContext,
+): Promise<Response> {
+  try {
+    let router = createAppRouter({
+      ...createRequestOptions(env, ctx, openDatabase(env.DB)),
+      boardEvents: createBoardEvents(env.BOARD_ROOM),
+    });
+
+    let live = connectLive(request, env.BOARD_ROOM, (check) => {
+      return router.fetch(check);
+    });
+    if (live) {
+      return await live;
+    }
+
+    return await router.fetch(request);
+  } catch (error) {
+    console.error(error);
+    // Outside the router: only Accept-Language is available here.
+    let locale = resolveLocale({
+      acceptLanguage: request.headers.get("Accept-Language"),
+    });
+    return new Response(createTranslator(locale).t("server.error"), {
+      status: 500,
+      headers: { "Content-Language": locale, "Cache-Control": "no-store" },
+    });
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
-    try {
-      let router = createAppRouter({
-        ...createRequestOptions(env, ctx, openDatabase(env.DB)),
-        boardEvents: createBoardEvents(env.BOARD_ROOM),
-      });
-
-      let live = connectLive(request, env.BOARD_ROOM, (check) => {
-        return router.fetch(check);
-      });
-      if (live) {
-        return await live;
-      }
-
-      return await router.fetch(request);
-    } catch (error) {
-      console.error(error);
-      // Outside the router: only Accept-Language is available here.
-      let locale = resolveLocale({
-        acceptLanguage: request.headers.get("Accept-Language"),
-      });
-      return new Response(createTranslator(locale).t("server.error"), {
-        status: 500,
-        headers: { "Content-Language": locale, "Cache-Control": "no-store" },
-      });
-    }
+    return withSecurityHeaders(request, await respond(request, env, ctx));
   },
 } satisfies ExportedHandler<Cloudflare.Env>;

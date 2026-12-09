@@ -7,6 +7,8 @@ export interface DocumentProps {
   head?: RemixNode;
   title?: string;
   i18n: I18n;
+  /** Only pages with nothing board-specific may be indexed. */
+  indexable?: boolean;
 }
 
 // Vite serves the client entry itself in dev; the built, hashed chunk in production.
@@ -24,6 +26,9 @@ export function Document(handle: Handle<DocumentProps>) {
         <head>
           <meta charSet="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
+          {!handle.props.indexable && (
+            <meta name="robots" content="noindex, nofollow" />
+          )}
           <link rel="stylesheet" href="/app.css" />
           <link rel="stylesheet" href="/final.css" />
           <script src="/preferences.js"></script>

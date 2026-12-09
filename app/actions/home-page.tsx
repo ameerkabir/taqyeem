@@ -7,7 +7,7 @@ export function HomePage(handle: Handle<{ i18n: I18n }>) {
     let { i18n } = handle.props,
       { t } = i18n;
     return (
-      <Document i18n={i18n}>
+      <Document i18n={i18n} indexable>
         <main class="home">
           <section class="home-copy">
             <h1>{t("guided.homeTitle")}</h1>
