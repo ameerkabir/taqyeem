@@ -10,6 +10,8 @@ export interface BoardAccess {
   permits(request: Request, boardId: string, version: number): Promise<boolean>;
   /** The Set-Cookie value that grants access to this version. */
   grant(request: Request, boardId: string, version: number): Promise<string>;
+  /** The Set-Cookie value that removes this browser's access cookie for the board. */
+  clear(request: Request, boardId: string): Promise<string>;
 }
 
 export const boardAccessContext = createContextKey<BoardAccess>();
@@ -30,6 +32,13 @@ export function createBoardAccess(secrets: string[], now: () => number = Date.no
       // The signature is already checked; the expiry is checked here, not trusted to the browser.
       let [board, granted, expires] = value.split(":");
       return board === boardId && granted === String(version) && Number(expires) > now();
+    },
+    clear(request, boardId) {
+      return cookie.serialize("", {
+        path: routes.board.href({ boardId }),
+        secure: new URL(request.url).protocol === "https:",
+        maxAge: 0,
+      });
     },
     grant(request, boardId, version) {
       return cookie.serialize(`${boardId}:${version}:${now() + lifetimeSeconds * 1000}`, {
