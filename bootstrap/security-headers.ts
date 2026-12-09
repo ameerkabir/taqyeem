@@ -22,6 +22,7 @@ export function withSecurityHeaders(request: Request, response: Response): Respo
       "style-src-attr 'none'",
       "font-src 'self'",
       "img-src 'self'",
+      "manifest-src 'self'",
       // The explicit socket origin is for browsers whose 'self' does not cover ws/wss.
       `connect-src 'self' ${secure ? "wss" : "ws"}://${url.host}`,
       "form-action 'self'",

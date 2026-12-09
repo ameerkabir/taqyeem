@@ -11,6 +11,7 @@
     --color-primary: #ff5a1f;
     --color-primary-hover: #ed4b10;
     --color-on-primary: #17171b;
+    --color-logo: #0e5a45;
     --focus-ring: 3px solid var(--color-text);
     --focus-offset: 4px;
     --radius-md: 9px;
@@ -29,6 +30,7 @@
     --color-border: #797884;
     --color-primary: #ff6a2e;
     --color-primary-hover: #ff7a45;
+    --color-logo: #f6f4ee;
     --color-danger: #ffb8b8;
     --color-danger-bg: #302124;
     --color-danger-border: #af7777;
@@ -163,10 +165,8 @@
     border-bottom: 1px solid var(--color-border);
   }
   .brand {
-    font-family: var(--font-heading);
-    font-weight: 800;
+    display: inline-flex;
     text-decoration: none;
-    font-size: 1.4rem;
   }
   .app-shell form {
     padding: 0;
@@ -965,21 +965,6 @@
       transparent
     );
   }
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 20px;
-    letter-spacing: -0.5px;
-  }
-  .brand::before {
-    content: "";
-    width: 12px;
-    height: 12px;
-    border: 4px solid var(--color-primary);
-    border-radius: 50%;
-    box-sizing: content-box;
-  }
   .shell-preferences {
     margin-inline-start: auto;
     display: flex;
@@ -1529,15 +1514,6 @@
       padding: 12px 18px;
       gap: 10px;
       flex-wrap: nowrap;
-    }
-    .brand {
-      font-size: 17px;
-      gap: 7px;
-    }
-    .brand::before {
-      width: 8px;
-      height: 8px;
-      border-width: 3px;
     }
     .shell-preferences {
       gap: 6px;

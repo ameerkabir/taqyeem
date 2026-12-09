@@ -43,6 +43,7 @@ function assertProtected(response: Response) {
   assert.equal(policy.get("frame-ancestors"), "'none'");
   assert.equal(policy.get("style-src-attr"), "'none'");
   assert.equal(policy.get("form-action"), "'self'");
+  assert.equal(policy.get("manifest-src"), "'self'");
   assert.equal(policy.get("base-uri"), "'none'");
   assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
   assert.equal(response.headers.get("Referrer-Policy"), "same-origin");
