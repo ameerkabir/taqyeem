@@ -9,7 +9,10 @@
   notes and meeting records allow this because the board row is already gone; deleting
   children first would be refused. D1 has no transactions here, so one statement matters.
 - `browser_sessions` has no foreign key, so the board's entry is then removed from every
-  session. If that step fails, two random ids remain until the session expires.
+  session. Two random ids can still remain until a session expires: if that step fails, or if
+  a request that loaded the session before the deletion saves it afterwards (for example a
+  join in flight). They lead nowhere. The step reads the whole table, which is fine at the
+  current size.
 - The board's Durable Object erases its storage, tells open sockets and closes them. It keeps
   one number so that a socket authorised just before deletion is refused. An open page asks
   again, gets `404` and shows that the board is not found. If the room cannot be reached the
