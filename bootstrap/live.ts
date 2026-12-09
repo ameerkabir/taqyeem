@@ -1,4 +1,5 @@
 import type { BoardRoom } from "./board-room.ts";
+import { LIVE_BOARD_HEADER, LIVE_VERSION_HEADER } from "../app/data/access.ts";
 
 // Returns null for every request that isn't the live path.
 export function connectLive(
@@ -11,7 +12,6 @@ export function connectLive(
   if (!match) {
     return null;
   }
-  let boardId = match[1];
 
   return (async () => {
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
@@ -27,6 +27,15 @@ export function connectLive(
     if (access.status !== 204) {
       return access;
     }
-    return rooms.getByName(boardId).fetch(request);
+    // Name the room from the board the router loaded, not the raw path: an escaped spelling
+    // of the id must not open a second room that a passcode change would miss.
+    let boardId = access.headers.get(LIVE_BOARD_HEADER);
+    if (!boardId) {
+      return new Response(null, { status: 403 });
+    }
+    let headers = new Headers(request.headers);
+    // Overwrites anything the client sent.
+    headers.set(LIVE_VERSION_HEADER, access.headers.get(LIVE_VERSION_HEADER) ?? "0");
+    return rooms.getByName(boardId).fetch(new Request(request, { headers }));
   })();
 }

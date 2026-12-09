@@ -22,7 +22,10 @@ function upgrade(url: string, origin = new URL(url).origin) {
 }
 
 async function allow() {
-  return new Response(null, { status: 204 });
+  return new Response(null, {
+    status: 204,
+    headers: { "X-Live-Board": "abc", "X-Live-Passcode-Version": "3" },
+  });
 }
 
 async function deny() {
@@ -51,6 +54,36 @@ describe("live socket entry", () => {
     let foreign = await connectLive(upgrade(live, "https://evil.test"), rooms, allow);
     let stranger = await connectLive(upgrade(live), rooms, deny);
     assert.deepEqual([plain?.status, foreign?.status, stranger?.status], [426, 403, 403]);
+    assert.deepEqual(names, []);
+  });
+
+  it("names the room after the loaded board, and sends its own version, not the client's", async () => {
+    let names: string[] = [];
+    let versions: (string | null)[] = [];
+    let rooms = {
+      getByName(name: string) {
+        names.push(name);
+        return {
+          async fetch(request: Request) {
+            versions.push(request.headers.get("X-Live-Passcode-Version"));
+            return new Response("forwarded");
+          },
+        };
+      },
+    } as unknown as Parameters<typeof connectLive>[1];
+    // An escaped spelling of the same id must not reach a different room.
+    let request = upgrade("https://example.com/boards/%61bc/live");
+    request.headers.set("X-Live-Passcode-Version", "999");
+    request.headers.set("X-Live-Board", "someone-else");
+    await connectLive(request, rooms, allow);
+    assert.deepEqual(names, ["abc"]);
+    assert.deepEqual(versions, ["3"]);
+  });
+
+  it("refuses when permission does not say which board it is for", async () => {
+    let { names, rooms } = setup();
+    let response = await connectLive(upgrade(live), rooms, async () => new Response(null, { status: 204 }));
+    assert.equal(response?.status, 403);
     assert.deepEqual(names, []);
   });
 });

@@ -7,6 +7,9 @@ import {
   type AppDependencies,
 } from "./middleware/dependencies.ts";
 import { loadSession } from "./sessions.ts";
+import { loadBoardAccess } from "./middleware/board-access.ts";
+import passcodeController from "./actions/passcode/controller.tsx";
+import passcodeSettingsController from "./actions/passcode-settings/controller.tsx";
 
 import {
   stateController,
@@ -52,6 +55,7 @@ export function createAppRouter(options: AppRouterOptions) {
       render(),
       loadAppDependencies(options),
       loadSession(options.sessionSecret, options.db),
+      loadBoardAccess(options.sessionSecret),
       loadBoardModels(),
     ],
   });
@@ -71,6 +75,8 @@ export function createAppRouter(options: AppRouterOptions) {
   router.map(routes.boardStatus, boardStatusController);
   router.map(routes.newBoard, newBoardController);
   router.map(routes.joinBoard, joinController);
+  router.map(routes.passcode, passcodeController);
+  router.map(routes.passcodeSettings, passcodeSettingsController);
   router.map(routes.setLocale, localeController);
   router.map(routes.setAppearance, appearanceController);
 

@@ -3,5 +3,8 @@
   "name": "taqyeem-d1-smoke",
   "main": "./d1-smoke-worker.ts",
   "compatibility_date": "2026-10-24",
-  "d1_databases": [{ "binding": "DB", "database_name": "taqyeem-d1-smoke", "migrations_dir":"../database/migrations" }]
+  "d1_databases": [{ "binding": "DB", "database_name": "taqyeem-d1-smoke", "migrations_dir":"../database/migrations" }],
+  // The real board room, so its passcode and socket rules run in workerd.
+  "durable_objects": { "bindings": [{ "name": "BOARD_ROOM", "class_name": "BoardRoom" }] },
+  "exports": { "BoardRoom": { "type": "durable-object", "storage": "sqlite" } }
 }

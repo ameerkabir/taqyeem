@@ -73,6 +73,12 @@ export function BoardPage(
           </header>
 
           {handle.props.isOrganiser && (
+            <a href={routes.passcodeSettings.index.href({ boardId: handle.props.board.id })}>
+              {t("passcode.settings.link")}
+            </a>
+          )}
+
+          {handle.props.isOrganiser && (
             <OrganiserControls
               i18n={i18n}
               boardId={handle.props.board.id}

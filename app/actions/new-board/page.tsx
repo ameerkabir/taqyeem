@@ -7,6 +7,8 @@ import type { I18n } from "../../middleware/locale.ts";
 import {
   MAX_BOARD_TITLE_LENGTH,
   MAX_MEMBER_NAME_LENGTH,
+  MAX_PASSCODE_LENGTH,
+  MIN_PASSCODE_LENGTH,
 } from "../../data/limits.ts";
 import { defaultCategoryLabels } from "../../data/board-defaults.ts";
 import {
@@ -31,6 +33,7 @@ interface NewBoardPageProps {
   };
   titleError?: string;
   organiserNameError?: string;
+  passcodeError?: string;
   /** Something went wrong saving the board; nothing was kept, so trying again is safe. */
   submitError?: string;
 }
@@ -40,6 +43,7 @@ export function NewBoardPage(handle: Handle<NewBoardPageProps>) {
     let { i18n, values, titleError, organiserNameError, submitError } =
       handle.props;
     let { t } = i18n;
+    let { passcodeError } = handle.props;
 
     return (
       <Document
@@ -122,6 +126,32 @@ export function NewBoardPage(handle: Handle<NewBoardPageProps>) {
                 </p>
               )}
 
+              {/* Never filled back in: a rejected form must not echo the secret into the page. */}
+              <label mix={fieldStyle}>
+                <span>{t("newBoard.passcodeLabel")}</span>
+                <input
+                  type="text"
+                  name="passcode"
+                  minLength={MIN_PASSCODE_LENGTH}
+                  maxLength={MAX_PASSCODE_LENGTH}
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  dir="auto"
+                  aria-invalid={passcodeError ? "true" : undefined}
+                  aria-describedby={
+                    passcodeError ? "passcode-hint passcode-error" : "passcode-hint"
+                  }
+                  mix={inputStyle}
+                />
+              </label>
+              <p id="passcode-hint" mix={hintStyle}>
+                {t("newBoard.passcodeHint", { min: MIN_PASSCODE_LENGTH })}
+              </p>
+              {passcodeError && (
+                <p id="passcode-error" role="alert" mix={errorStyle}>
+                  {passcodeError}
+                </p>
+              )}
               <AvatarPicker
                 i18n={i18n}
                 idPrefix="organiser"

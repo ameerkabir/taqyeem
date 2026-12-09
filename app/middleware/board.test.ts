@@ -2,6 +2,7 @@ import { testDatabase } from "../test/dependencies.ts";
 import { loadLocale } from "./locale.ts";
 import { loadAppDependencies } from "./dependencies.ts";
 import { loadSession } from "../sessions.ts";
+import { loadBoardAccess } from "./board-access.ts";
 import * as assert from "remix/assert";
 import { describe, it } from "remix/test";
 import { createController, createRouter } from "remix/router";
@@ -22,7 +23,7 @@ async function setup(overrides: Partial<BoardModels> = {}, boardId = "demo") {
     return next();
   };
   let routes = route({ protected: "/protected" });
-  let router = createRouter({ middleware: [loadLocale(), loadAppDependencies({ db: await testDatabase(), config: { appEnv: "test" }, waitUntil() {} }), render(), loadSession("test-only-session-secret", await testDatabase()), provideModels] });
+  let router = createRouter({ middleware: [loadLocale(), loadAppDependencies({ db: await testDatabase(), config: { appEnv: "test" }, waitUntil() {} }), render(), loadSession("test-only-session-secret", await testDatabase()), loadBoardAccess("test-only-session-secret"), provideModels] });
   router.get("/public", () => new Response("Public"));
   router.map(
     routes,

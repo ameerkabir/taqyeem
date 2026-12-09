@@ -34,6 +34,7 @@ export default createController(routes.newBoard, {
                 ? issue.message
                 : undefined
             }
+            passcodeError={issue.path?.[0] === "passcode" ? issue.message : undefined}
           />,
           { status: 400 },
         );
@@ -51,10 +52,13 @@ export default createController(routes.newBoard, {
         );
       }
 
+      let { passcode, ...input } = parsed.value;
       let created;
+      let granted: number | undefined;
+      let protecting = false;
       try {
         created = await context.models.createBoard({
-          ...parsed.value,
+          ...input,
           // Cosmetic, so never a reason to refuse: anything unknown is simply no avatar.
           organiserAvatar: readAvatarField(data),
           categoryLabels: defaultCategoryLabels(context.i18n.t),
@@ -62,8 +66,15 @@ export default createController(routes.newBoard, {
         await createSession(context.db, created.board.id, {
           requireCategorySetup: true,
         });
+        // Nobody knows the new board's address yet, so it is never reachable unprotected.
+        if (passcode) {
+          protecting = true;
+          let hash = await context.passcodes.hash(created.board.id, passcode);
+          granted = await context.models.setPasscode(created.board.id, hash);
+        }
       } catch (error) {
-        if (error instanceof DataTableDatabaseError && created) {
+        // A board that was meant to be protected is never kept without its passcode.
+        if ((error instanceof DataTableDatabaseError || protecting) && created) {
           let orphanedBoardId;
           try {
             await context.db.delete(boards, created.board.id);
@@ -97,7 +108,14 @@ export default createController(routes.newBoard, {
       context.session.regenerateId(true);
       context.session.set(boardMemberSessionKey(board.id), organiser.id);
 
-      return redirect(routes.board.href({ boardId: board.id }), 303);
+      let response = redirect(routes.board.href({ boardId: board.id }), 303);
+      if (granted) {
+        response.headers.append(
+          "Set-Cookie",
+          await context.boardAccess.grant(context.request, board.id, granted),
+        );
+      }
+      return response;
     },
   },
 });

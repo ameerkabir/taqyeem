@@ -1,7 +1,10 @@
 // Keeps the workspace up to date with what other people do.
 import { routes } from "../../../routes.ts";
 import type { ViewerPayload } from "../payload.ts";
-import { isNotMemberResponse } from "./command-outcome.ts";
+import {
+  isNotMemberResponse,
+  isPasscodeRequiredResponse,
+} from "./command-outcome.ts";
 import { startLiveUpdates } from "./live-updates.ts";
 import { startPolling } from "./page-lifecycle.ts";
 import { translatorFor, type WorkspaceContext } from "./workspace-state.ts";
@@ -39,6 +42,11 @@ export async function refreshSession(
     );
     if (response.status === 304) {
       clearInterrupted(context);
+      return;
+    }
+    // Access ended, so stop showing the board. Drafts stay in this tab's storage.
+    if (isPasscodeRequiredResponse(response)) {
+      location.assign(routes.passcode.index.href({ boardId: board.id }));
       return;
     }
     if (isNotMemberResponse(response)) {
@@ -90,6 +98,9 @@ export function startSync(context: WorkspaceContext): void {
       if (revision > state.data.revision && !state.pending && !state.needsJoin) {
         void refreshSession(context);
       }
+    },
+    onAccessEnded() {
+      void refreshSession(context);
     },
     onReconnect() {
       if (!state.pending && !state.needsJoin) {

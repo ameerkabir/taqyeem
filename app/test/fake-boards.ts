@@ -16,6 +16,8 @@ export const defaultStore = createFakeBoardStore();
 // Re-exported so the fake test can keep importing the limits from here.
 export { MAX_CARDS, WINDOW_MS };
 
+const passcodesByStore = new WeakMap<object, Map<string, { hash: string | null; version: number }>>();
+
 export function createFakeBoardModels(
   store: FakeBoardStore = defaultStore,
   now: () => number = Date.now,
@@ -23,6 +25,9 @@ export function createFakeBoardModels(
     boardId: string,
   ) => Promise<string | null> = async () => viewerMemberId,
 ): BoardModels {
+  let passcodes = passcodesByStore.get(store) ?? new Map();
+  passcodesByStore.set(store, passcodes);
+
   function withVoteCount(card: Card): Card {
     let key = JSON.stringify([card.boardId, card.id]);
 
@@ -180,6 +185,13 @@ export function createFakeBoardModels(
     },
     listMembers: async (boardId: string) =>
       store.members.filter((m) => m.boardId === boardId),
+
+    getPasscode: async (boardId) => passcodes.get(boardId) ?? null,
+    setPasscode: async (boardId, hash) => {
+      let version = (passcodes.get(boardId)?.version ?? 0) + 1;
+      passcodes.set(boardId, { hash, version });
+      return version;
+    },
 
     joinBoard: async (boardId, displayName, avatar) => {
       let board = store.boards.get(boardId);

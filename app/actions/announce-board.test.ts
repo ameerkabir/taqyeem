@@ -15,6 +15,7 @@ async function setup() {
       pending.push(work);
     },
     boardEvents: {
+      async accessChanged() {},
       async changed(_boardId, revision) {
         announced.push(revision);
       },

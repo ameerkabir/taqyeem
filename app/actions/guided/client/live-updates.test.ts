@@ -42,6 +42,23 @@ function setup() {
 }
 
 describe("live updates", () => {
+  it("reports that access ended", () => {
+    let ended = 0;
+    let socket = new EventTarget() as WebSocket;
+    socket.close = () => {};
+    let controller = new AbortController();
+    startLiveUpdates(
+      controller.signal,
+      "wss://example.test/live",
+      { onRevision() {}, onReconnect() {}, onAccessEnded: () => ended++ },
+      () => socket,
+    );
+    socket.dispatchEvent(new MessageEvent("message", { data: '{"revision":2}' }));
+    socket.dispatchEvent(new MessageEvent("message", { data: '{"access":"ended"}' }));
+    assert.equal(ended, 1);
+    controller.abort();
+  });
+
   it("passes on revisions and ignores anything else", () => {
     let f = setup();
     f.send('{"revision":8}');
