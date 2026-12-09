@@ -1,3 +1,4 @@
+import {readPasscode,writePasscode} from "../app/models/passcodes/store.ts";
 import {insertMember,BoardFullError} from "../app/models/members/member.ts";
 import {MAX_BOARD_MEMBERS} from "../app/data/limits.ts";
 import {createBoard} from "../app/models/boards/create.ts";
@@ -293,6 +294,10 @@ export default {
           lastSeats.every((r) => r.status === "fulfilled" || r.reason instanceof BoardFullError),
         "D1 member cap holds under concurrent joins",
       );
+      check((await readPasscode(db, id)) === null, "D1 board starts without a passcode");
+      check((await writePasscode(db, id, "first")) === 1, "D1 passcode insert returns version 1");
+      check((await writePasscode(db, id, null)) === 2, "D1 passcode upsert raises the version");
+      check((await readPasscode(db, id))!.hash === null, "D1 removed passcode keeps its row");
       let session = createSession();
       session.set(`board-member:${id}`, actor);
       let token = await createDatabaseSessionStorage(db).save(session);

@@ -11,6 +11,7 @@ async function setup() {
     config: { appEnv: "test" },
     waitUntil() {},
     boardEvents: {
+      async accessChanged() {},
       async changed(boardId, revision) {
         calls.push([boardId, revision]);
       },

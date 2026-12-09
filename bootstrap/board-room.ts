@@ -1,20 +1,78 @@
 import { DurableObject } from "cloudflare:workers";
+import { LIVE_VERSION_HEADER } from "../app/data/access.ts";
+import { createAttemptGuard } from "../app/models/passcodes/attempts.ts";
+import { hashPasscode } from "../app/models/passcodes/hash.ts";
+import { createSqlAttemptStore } from "./attempt-store.ts";
+import { closeOlderThan } from "./room-access.ts";
 
+const MINIMUM_VERSION = "minimumPasscodeVersion";
+
+// One per board: its live sockets, and the passcode work that needs a single place to count.
 export class BoardRoom extends DurableObject {
-  async fetch(): Promise<Response> {
+  private attempts = createSqlAttemptStore(this.ctx.storage.sql);
+  private check = createAttemptGuard(this.attempts);
+
+  async fetch(request: Request): Promise<Response> {
+    let version = Number(request.headers.get(LIVE_VERSION_HEADER) ?? 0);
+    // A socket allowed just before a passcode change must not arrive after it.
+    if (version < ((await this.ctx.storage.get<number>(MINIMUM_VERSION)) ?? 0)) {
+      return new Response(null, { status: 403 });
+    }
     let pair = new WebSocketPair();
     let [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server); // hibernatable, unlike server.accept()
+    server.serializeAttachment({ version });
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  // Completes the closing handshake, whichever side started it.
+  webSocketClose(socket: WebSocket): void {
+    socket.close();
   }
 
   async boardChanged(boardId: string, revision: number): Promise<void> {
     for (let socket of this.ctx.getWebSockets()) {
+      if (socket.readyState !== 1 /* open */) {
+        continue;
+      }
       try {
         socket.send(JSON.stringify({ revision }));
       } catch (error) {
         console.error(error);
       }
+    }
+  }
+
+  async accessChanged(version: number): Promise<void> {
+    let current = (await this.ctx.storage.get<number>(MINIMUM_VERSION)) ?? 0;
+    if (version > current) {
+      await this.ctx.storage.put(MINIMUM_VERSION, version);
+    }
+    closeOlderThan(this.ctx.getWebSockets(), version);
+  }
+
+  // Hashing runs here because a Durable Object's CPU allowance is far larger than a request's.
+  hashPasscode(passcode: string): Promise<string> {
+    return hashPasscode(passcode);
+  }
+
+  async verifyPasscode(address: string, passcode: string, hash: string) {
+    let result = await this.check(address, passcode, hash);
+    if (result === "wrong") {
+      await this.scheduleCleanup();
+    }
+    return result;
+  }
+
+  async alarm(): Promise<void> {
+    await this.scheduleCleanup();
+  }
+
+  // Failures are removed once they can no longer count, even if nobody tries again.
+  private async scheduleCleanup(): Promise<void> {
+    let next = this.attempts.purge(Date.now());
+    if (next !== null && (await this.ctx.storage.getAlarm()) === null) {
+      await this.ctx.storage.setAlarm(next);
     }
   }
 }

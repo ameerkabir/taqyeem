@@ -15,6 +15,14 @@ export function boardHeading(v: WorkspaceView) {
         <p>
           {v.facilitator ? t("guided.facilitator") : t("guided.participant")} ·{" "}
           {t("guided.joined", { count: data.members.length })}
+          {v.facilitator && (
+            <>
+              {" · "}
+              <a href={routes.passcodeSettings.index.href({ boardId: data.board.id })}>
+                {t("passcode.settings.link")}
+              </a>
+            </>
+          )}
         </p>
       </div>
       <div class="invitation-copy js-only">

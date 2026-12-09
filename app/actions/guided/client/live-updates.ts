@@ -6,6 +6,8 @@ interface LiveHandlers {
   onRevision(revision: number): void;
   /** The socket is back after a drop, so announcements may have been missed. */
   onReconnect(): void;
+  /** The board's access rules changed, so ask the server whether we may still see it. */
+  onAccessEnded?(): void;
 }
 
 /**
@@ -17,7 +19,7 @@ interface LiveHandlers {
 export function startLiveUpdates(
   signal: AbortSignal,
   url: string,
-  { onRevision, onReconnect }: LiveHandlers,
+  { onRevision, onReconnect, onAccessEnded }: LiveHandlers,
   createSocket: (url: string) => WebSocket = (address) => {
     return new WebSocket(address);
   },
@@ -48,7 +50,10 @@ export function startLiveUpdates(
       "message",
       (event) => {
         try {
-          const { revision } = JSON.parse(event.data);
+          const { revision, access } = JSON.parse(event.data);
+          if (access === "ended") {
+            onAccessEnded?.();
+          }
           if (typeof revision === "number") {
             onRevision(revision);
           }

@@ -14,6 +14,7 @@ import { createBoard } from "./boards/create.ts";
 import { joinBoard } from "./boards/join.ts";
 import { listViewerVotes, setCardVote } from "./cards/vote.ts";
 import { readGuidedStatus } from "./guided/session.ts";
+import { readPasscode, writePasscode } from "./passcodes/store.ts";
 
 /**
  * The BoardModels the controllers use, backed by a Database. Each method delegates to the
@@ -46,6 +47,9 @@ export function createDbBoardModels(
     getGuidedStatus: (boardId) => readGuidedStatus(db, boardId),
     setVotingOpen: (boardId, votingOpen) => setVotingOpen(db, boardId, votingOpen),
     setBoardStatus: (boardId, status) => setBoardStatus(db, boardId, status),
+
+    getPasscode: (boardId) => readPasscode(db, boardId),
+    setPasscode: (boardId, hash) => writePasscode(db, boardId, hash),
 
     listCategories: (boardId) => loadCategories(db, boardId),
     listMembers: (boardId) => loadMembers(db, boardId),

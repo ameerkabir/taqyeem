@@ -29,6 +29,14 @@ export function commandOutcome(
   };
 }
 
+/** True when the board's passcode must be entered (again) before anything else. */
+export function isPasscodeRequiredResponse(response: Response) {
+  return (
+    response.status === 403 &&
+    response.headers.get("X-Access-Reason") === "passcode_required"
+  );
+}
+
 /** True when the server refused the request because the viewer is not a board member. */
 export function isNotMemberResponse(response: Response) {
   return (

@@ -152,6 +152,17 @@ export function runBoardModelsContract(name: string, make: MakeModels) {
       assert.ok((await models.joinBoard(other.board.id, "Late"))?.ok);
     });
 
+    it("keeps a passcode apart from the board, with a version that only rises", async () => {
+      let { models, board } = await start(make);
+      assert.equal(await models.getPasscode(board.id), null);
+      assert.equal(await models.setPasscode(board.id, "first"), 1);
+      assert.equal(await models.setPasscode(board.id, "second"), 2);
+      assert.equal(await models.setPasscode(board.id, null), 3);
+      assert.deepEqual(await models.getPasscode(board.id), { hash: null, version: 3 });
+      assert.equal(await models.setPasscode(board.id, "again"), 4);
+      assert.ok(!JSON.stringify(await models.getBoard(board.id)).includes("again"));
+    });
+
     it("reports a missing board", async () => {
       let { models } = await start(make);
       assert.equal(await models.joinBoard(crypto.randomUUID(), "Pat"), null);

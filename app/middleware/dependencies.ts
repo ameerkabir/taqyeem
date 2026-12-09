@@ -1,5 +1,6 @@
 import type { Database } from "remix/data-table";
 import { createContextKey, type Middleware } from "remix/router";
+import { createLocalPasscodes } from "../models/passcodes/service.ts";
 
 // Application contracts, independent of Cloudflare's generated binding types.
 export interface AppConfig {
@@ -10,7 +11,22 @@ export type WaitUntil = (work: Promise<unknown>) => void;
 
 export interface BoardEvents {
   changed(boardId: string, revision: number): Promise<void>;
+  /** The passcode changed: close sockets opened under an older version. */
+  accessChanged(boardId: string, version: number): Promise<void>;
 }
+
+export interface PasscodeService {
+  hash(boardId: string, passcode: string): Promise<string>;
+  /** Counts wrong attempts per board and address; `address` is the caller's network address. */
+  verify(
+    boardId: string,
+    address: string,
+    passcode: string,
+    hash: string,
+  ): Promise<"ok" | "wrong" | "limited">;
+}
+
+export const passcodesContext = createContextKey<PasscodeService>();
 
 /** Each method records one attempt and answers whether it may proceed. */
 export interface RateLimits {
@@ -33,7 +49,10 @@ export const boardEventsContext = createContextKey<BoardEvents>();
 
 const silentBoardEvents: BoardEvents = {
   async changed() {},
+  async accessChanged() {},
 };
+
+const localPasscodes = createLocalPasscodes();
 
 export interface AppDependencies {
   db: Database;
@@ -42,6 +61,8 @@ export interface AppDependencies {
   boardEvents?: BoardEvents;
   /** The Worker always supplies these; tests and local scripts may leave them out. */
   rateLimits?: RateLimits;
+  /** The Worker supplies the board's Durable Object; the default keeps limits in memory. */
+  passcodes?: PasscodeService;
 }
 
 export const databaseContext = createContextKey<Database>();
@@ -54,6 +75,7 @@ export function loadAppDependencies({
   waitUntil,
   boardEvents = silentBoardEvents,
   rateLimits = unlimited,
+  passcodes = localPasscodes,
 }: AppDependencies): Middleware<
   [
     { key: typeof databaseContext; value: Database; property: "db" },
@@ -69,6 +91,11 @@ export function loadAppDependencies({
       value: RateLimits;
       property: "rateLimits";
     },
+    {
+      key: typeof passcodesContext;
+      value: PasscodeService;
+      property: "passcodes";
+    },
   ]
 > {
   return (context, next) => {
@@ -77,6 +104,7 @@ export function loadAppDependencies({
     context.set(waitUntilContext, waitUntil, { property: "waitUntil" });
     context.set(boardEventsContext, boardEvents, { property: "boardEvents" });
     context.set(rateLimitsContext, rateLimits, { property: "rateLimits" });
+    context.set(passcodesContext, passcodes, { property: "passcodes" });
     return next();
   };
 }

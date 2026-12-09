@@ -6,6 +6,7 @@ import { createTranslator } from "./app/i18n/translator.ts";
 import { createBoardEvents } from "./bootstrap/board-events.ts";
 import { connectLive } from "./bootstrap/live.ts";
 import { createRateLimits } from "./bootstrap/rate-limits.ts";
+import { createBoardPasscodes } from "./bootstrap/board-passcodes.ts";
 import { withSecurityHeaders } from "./bootstrap/security-headers.ts";
 
 // Runtime values are narrowed here before entering the application.
@@ -41,6 +42,7 @@ async function respond(
     let router = createAppRouter({
       ...createRequestOptions(env, ctx, openDatabase(env.DB)),
       boardEvents: createBoardEvents(env.BOARD_ROOM),
+      passcodes: createBoardPasscodes(env.BOARD_ROOM),
     });
 
     let live = connectLive(request, env.BOARD_ROOM, (check) => {

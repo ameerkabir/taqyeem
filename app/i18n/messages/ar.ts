@@ -33,6 +33,33 @@ export const ar = {
   "newBoard.error.rateLimited":
     "أُنشئ عدد كبير من اللوحات من شبكتك. يرجى الانتظار دقيقة ثم المحاولة مرة أخرى",
 
+  "newBoard.passcodeLabel": "رمز الدخول (اختياري)",
+  "newBoard.passcodeHint":
+    "عند تعيينه، يحتاجه الأعضاء إضافة إلى الرابط. {min} أحرف على الأقل",
+
+  "passcode.heading": "أدخل رمز الدخول",
+  "passcode.intro": "هذه اللوحة محمية. اطلب رمز الدخول ممن دعاك",
+  "passcode.label": "رمز الدخول",
+  "passcode.submit": "متابعة",
+  "passcode.required": "هذه اللوحة تحتاج إلى رمز الدخول",
+  "passcode.error.wrong": "رمز الدخول غير صحيح",
+  "passcode.error.limited": "محاولات كثيرة. يرجى الانتظار قليلًا ثم المحاولة مرة أخرى",
+  "passcode.error.length": "استخدم رمزًا من {min} إلى {max} حرفًا",
+  "passcode.settings.link": "رمز الدخول",
+  "passcode.settings.heading": "رمز دخول اللوحة",
+  "passcode.settings.back": "العودة إلى اللوحة",
+  "passcode.settings.on": "لهذه اللوحة رمز دخول",
+  "passcode.settings.off": "ليس لهذه اللوحة رمز دخول. يمكن لأي شخص لديه الرابط الانضمام",
+  "passcode.settings.hint":
+    "على الجميع غيرك إدخال الرمز الجديد قبل رؤية اللوحة مرة أخرى. أرسله منفصلًا عن الرابط، واحتفظ به: ستحتاجه على هذا المتصفح لاحقًا",
+  "passcode.settings.newLabel": "رمز الدخول الجديد",
+  "passcode.settings.set": "تعيين رمز الدخول",
+  "passcode.settings.change": "تغيير رمز الدخول",
+  "passcode.settings.removeHint": "دون رمز دخول يمكن لأي شخص لديه الرابط الانضمام",
+  "passcode.settings.remove": "إزالة رمز الدخول",
+  "passcode.settings.saved": "حُفظ رمز الدخول",
+  "passcode.settings.removed": "أُزيل رمز الدخول",
+
   "join.documentTitle": "الانضمام إلى لوحة",
   "join.heading": "الانضمام إلى {title}",
   "join.intro": "أدخل اسمك لعرض اللوحة وإضافة الملاحظات",

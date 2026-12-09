@@ -6,6 +6,8 @@ export const routes = route({
   setLocale: post("/locale"),
   newBoard: form("/boards/new"),
   joinBoard: form("/boards/:boardId/join"),
+  passcode: form("/boards/:boardId/passcode"),
+  passcodeSettings: form("/boards/:boardId/passcode/settings"),
   sessionState: get("/boards/:boardId/session"),
   sessionCommand: post("/boards/:boardId/commands"),
   live: get("/boards/:boardId/live"),

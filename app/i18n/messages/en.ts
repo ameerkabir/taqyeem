@@ -33,6 +33,33 @@ export const en = {
   "newBoard.error.rateLimited":
     "Too many boards were created from your network. Please wait a minute and try again",
 
+  "newBoard.passcodeLabel": "Passcode (optional)",
+  "newBoard.passcodeHint":
+    "If set, people need it as well as the link. At least {min} characters",
+
+  "passcode.heading": "Enter the passcode",
+  "passcode.intro": "This board is protected. Ask the person who invited you for its passcode",
+  "passcode.label": "Passcode",
+  "passcode.submit": "Continue",
+  "passcode.required": "This board needs its passcode",
+  "passcode.error.wrong": "That passcode did not work",
+  "passcode.error.limited": "Too many attempts. Please wait a while and try again",
+  "passcode.error.length": "Use a passcode of {min} to {max} characters",
+  "passcode.settings.link": "Passcode",
+  "passcode.settings.heading": "Board passcode",
+  "passcode.settings.back": "Back to the board",
+  "passcode.settings.on": "This board has a passcode",
+  "passcode.settings.off": "This board has no passcode. Anyone with the link can join",
+  "passcode.settings.hint":
+    "Everyone else must enter the new passcode before they can see the board again. Share it with them separately from the link, and keep it: you will need it on this browser again later",
+  "passcode.settings.newLabel": "New passcode",
+  "passcode.settings.set": "Set passcode",
+  "passcode.settings.change": "Change passcode",
+  "passcode.settings.removeHint": "Without a passcode, anyone with the link can join",
+  "passcode.settings.remove": "Remove passcode",
+  "passcode.settings.saved": "The passcode is saved",
+  "passcode.settings.removed": "The passcode is removed",
+
   "join.documentTitle": "Join a board",
   "join.heading": "Join {title}",
   "join.intro": "Enter your name to see the board and add notes",

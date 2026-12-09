@@ -1,6 +1,11 @@
 // Posts command and note forms with fetch.
 import type { ViewerPayload } from "../payload.ts";
-import { commandOutcome, isNotMemberResponse } from "./command-outcome.ts";
+import {
+  commandOutcome,
+  isNotMemberResponse,
+  isPasscodeRequiredResponse,
+} from "./command-outcome.ts";
+import { routes } from "../../../routes.ts";
 import type { Editors } from "./editors.ts";
 import { formSignature } from "./form-signature.ts";
 import { refreshSession } from "./session-sync.ts";
@@ -15,6 +20,9 @@ export function createFormSubmit(context: WorkspaceContext, editors: Editors) {
 
   /** Records a failed post: the join prompt for non-members, otherwise the server's message. */
   async function failed(response: Response) {
+    if (isPasscodeRequiredResponse(response)) {
+      location.assign(routes.passcode.index.href({ boardId: state.data.board.id }));
+    }
     if (isNotMemberResponse(response)) {
       state.needsJoin = true;
     }

@@ -1,5 +1,6 @@
 import type { Board, BoardStatus, Category, Card, Member } from "../data/board.ts";
 import type { GuidedStatus } from "./guided/session.ts";
+import type { BoardPasscode } from "./passcodes/store.ts";
 
 export type CreateCardResult =
   { ok: true; card: Card } | { ok: false; retryAfter: number };
@@ -37,6 +38,11 @@ export interface BoardModels {
   getGuidedStatus(boardId: string): Promise<GuidedStatus | null>;
   setVotingOpen(boardId: string, votingOpen: boolean): Promise<Board | null>;
   setBoardStatus(boardId: string, status: BoardStatus): Promise<Board | null>;
+
+  /** Kept out of `Board`, which is sent to browsers. */
+  getPasscode(boardId: string): Promise<BoardPasscode | null>;
+  /** Sets, replaces or (with null) removes the passcode hash; returns the new version. */
+  setPasscode(boardId: string, hash: string | null): Promise<number>;
 
   listCategories(boardId: string): Promise<Category[]>;
   listCards(boardId: string): Promise<Card[]>;
