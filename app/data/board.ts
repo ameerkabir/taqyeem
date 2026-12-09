@@ -30,6 +30,8 @@ export interface Member {
   id: string;
   boardId: string;
   displayName: string;
+  /** A key from data/avatars.ts. Missing or unknown: the name's initial is shown instead. */
+  avatar?: string | null;
 }
 
 export interface Card {

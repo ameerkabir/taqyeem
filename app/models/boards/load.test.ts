@@ -116,7 +116,7 @@ describe("loadMembers", () => {
       let loaded = await loadMembers(db, board.id);
       assert.equal(loaded.length, 2);
       let found = loaded.find((m) => m.id === organiser.id);
-      assert.deepEqual(found, { id: organiser.id, boardId: board.id, displayName: "ريم" });
+      assert.deepEqual(found, { id: organiser.id, boardId: board.id, displayName: "ريم", avatar: null });
     });
   });
 

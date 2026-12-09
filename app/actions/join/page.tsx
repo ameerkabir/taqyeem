@@ -4,6 +4,8 @@ import type { I18n } from "../../middleware/locale.ts";
 import { isolate } from "../../i18n/translator.ts";
 import { routes } from "../../routes.ts";
 import { Document } from "../document.tsx";
+import { AvatarPicker } from "../../ui/avatar-picker.tsx";
+import { randomDefaultAvatar } from "../../data/avatars.ts";
 import {
   errorStyle,
   fieldStyle,
@@ -23,7 +25,7 @@ interface JoinPageProps {
   facilitatorName?: string;
   joinedCount?: number;
   stage?: string;
-  values?: { displayName: string };
+  values?: { displayName: string; avatar?: string | null };
   nameError?: string;
   /** Something went wrong saving; nothing was kept, so trying again is safe. */
   submitError?: string;
@@ -129,6 +131,12 @@ export function JoinPage(handle: Handle<JoinPageProps>) {
                   {nameError}
                 </p>
               )}
+
+              <AvatarPicker
+                i18n={i18n}
+                idPrefix="join"
+                selected={values?.avatar ?? randomDefaultAvatar()}
+              />
 
               {/* A native hidden field, so the category survives a submit without JavaScript. */}
               {section && (

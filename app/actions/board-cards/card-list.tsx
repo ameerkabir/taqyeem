@@ -19,6 +19,7 @@ import { routes } from "../../routes.ts";
 import { VoteCounter } from "./public/vote-counter.tsx";
 import { compareCards } from "../../models/cards/sort.ts";
 import type { I18n } from "../../middleware/locale.ts";
+import { AuthorName } from "../../ui/avatar.tsx";
 
 interface CardListProps {
   i18n: I18n;
@@ -41,9 +42,7 @@ export function Cardlist(handle: Handle<CardListProps>) {
       .filter((card) => card.categoryId === activeId)
       .sort(compareCards(board.status));
 
-    let memberNames = new Map(
-      members.map((member) => [member.id, member.displayName]),
-    );
+    let membersById = new Map(members.map((member) => [member.id, member]));
 
     let voted = new Set(viewerVotes);
 
@@ -125,9 +124,12 @@ export function Cardlist(handle: Handle<CardListProps>) {
                 </div>
                 <div mix={cardFooterStyle}>
                   <p dir="auto" mix={cardAuthorStyle}>
-                    {card.isAnonymous
-                      ? t("cards.anonymous")
-                      : memberNames.get(card.memberId)}
+                    {/* An anonymous note never shows an avatar: it would name the author. */}
+                    {card.isAnonymous ? (
+                      t("cards.anonymous")
+                    ) : membersById.has(card.memberId) ? (
+                      <AuthorName member={membersById.get(card.memberId)!} />
+                    ) : null}
                     {/* Names are unique per board but look-alike characters can slip past, so
                         the organiser is marked: a note that says "Sam" without the badge is not
                         from the person running the board. Anonymous notes name no one. */}

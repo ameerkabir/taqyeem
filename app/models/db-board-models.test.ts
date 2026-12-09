@@ -22,7 +22,7 @@ describe("createDbBoardModels specifics", () => {
   it("returns the organiser as an app Member and the board as a live Board", async () => {
     let models = createDbBoardModels(await testDatabase(), async () => null);
     let { board, organiser } = await models.createBoard(input);
-    assert.deepEqual(organiser, { id: organiser.id, boardId: board.id, displayName: "Sam" });
+    assert.deepEqual(organiser, { id: organiser.id, boardId: board.id, displayName: "Sam", avatar: null });
     assert.equal(board.organiserMemberId, organiser.id);
   });
 

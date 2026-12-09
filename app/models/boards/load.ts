@@ -60,5 +60,6 @@ export async function loadMembers(
     id: row.id,
     boardId: row.board_id,
     displayName: row.display_name,
+    avatar: row.avatar ?? null,
   }));
 }
