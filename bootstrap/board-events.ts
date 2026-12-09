@@ -11,5 +11,8 @@ export function createBoardEvents(
     async accessChanged(boardId, version) {
       await rooms.getByName(boardId).accessChanged(version);
     },
+    async deleted(boardId) {
+      await rooms.getByName(boardId).boardDeleted();
+    },
   };
 }

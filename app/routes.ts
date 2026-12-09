@@ -2,6 +2,7 @@ import { form, get, post, route } from "remix/routes";
 
 export const routes = route({
   home: "/",
+  privacy: get("/privacy"),
   setAppearance: post("/appearance"),
   setLocale: post("/locale"),
   newBoard: form("/boards/new"),
@@ -12,6 +13,7 @@ export const routes = route({
   sessionCommand: post("/boards/:boardId/commands"),
   live: get("/boards/:boardId/live"),
   board: get("/boards/:boardId"),
+  deleteBoard: form("/boards/:boardId/delete"),
   newCard: form("/boards/:boardId/new"),
   deleteCard: form("/boards/:boardId/cards/:cardId/delete"),
   editAction: form("/boards/:boardId/actions/:proposalId/edit"),

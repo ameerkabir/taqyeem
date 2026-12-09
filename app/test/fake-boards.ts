@@ -179,6 +179,16 @@ export function createFakeBoardModels(
     listMembers: async (boardId: string) =>
       store.members.filter((m) => m.boardId === boardId),
 
+    deleteBoard: async (boardId, organiserId) => {
+      if (store.boards.get(boardId)?.organiserMemberId !== organiserId) {
+        return false;
+      }
+      store.boards.delete(boardId);
+      store.members.splice(0, store.members.length, ...store.members.filter((m) => m.boardId !== boardId));
+      store.cards.splice(0, store.cards.length, ...store.cards.filter((c) => c.boardId !== boardId));
+      passcodes.delete(boardId);
+      return true;
+    },
     getPasscode: async (boardId) => passcodes.get(boardId) ?? null,
     setPasscode: async (boardId, hash) => {
       let version = (passcodes.get(boardId)?.version ?? 0) + 1;

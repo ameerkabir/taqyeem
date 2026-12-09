@@ -16,6 +16,7 @@ async function setup() {
     },
     boardEvents: {
       async accessChanged() {},
+      async deleted() {},
       async changed(_boardId, revision) {
         announced.push(revision);
       },

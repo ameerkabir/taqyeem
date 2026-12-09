@@ -12,6 +12,7 @@ import {
 } from "./cards/card.ts";
 import { createBoard } from "./boards/create.ts";
 import { joinBoard } from "./boards/join.ts";
+import { deleteBoard } from "./boards/delete.ts";
 import { listViewerVotes, setCardVote } from "./cards/vote.ts";
 import { readGuidedStatus } from "./guided/session.ts";
 import { readPasscode, writePasscode } from "./passcodes/store.ts";
@@ -48,6 +49,7 @@ export function createDbBoardModels(
     setVotingOpen: (boardId, votingOpen) => setVotingOpen(db, boardId, votingOpen),
     setBoardStatus: (boardId, status) => setBoardStatus(db, boardId, status),
 
+    deleteBoard: (boardId, organiserId) => deleteBoard(db, boardId, organiserId),
     getPasscode: (boardId) => readPasscode(db, boardId),
     setPasscode: (boardId, hash) => writePasscode(db, boardId, hash),
 

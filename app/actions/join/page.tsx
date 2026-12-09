@@ -139,6 +139,9 @@ export function JoinPage(handle: Handle<JoinPageProps>) {
                 {closed ? t("join.submitClosed") : t("join.submit")}
               </button>
             </form>
+            <p mix={hintStyle}>
+              <a href={routes.privacy.href()}>{t("privacy.link")}</a>
+            </p>
           </section>
         </main>
       </Document>

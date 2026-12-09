@@ -12,6 +12,7 @@ async function setup() {
     waitUntil() {},
     boardEvents: {
       async accessChanged() {},
+      async deleted() {},
       async changed(boardId, revision) {
         calls.push([boardId, revision]);
       },
