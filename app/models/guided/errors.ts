@@ -11,6 +11,7 @@ export class CommandError extends Error {
       | "duplicateTheme"
       | "locked"
       | "budget"
+      | "recorded"
       | "rate"
       | "storage",
     public status = 409,

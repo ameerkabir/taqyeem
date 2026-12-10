@@ -23,6 +23,8 @@ export interface NoteCardProps {
   readOnly?: boolean;
   /** The organiser may drag this note to another category. */
   canMove?: boolean;
+  /** The facilitator may hide this note from the team (#21). */
+  canHide?: boolean;
   /** A command is saving, so dragging and buttons are disabled. */
   pending?: boolean;
   /** This note is the one being dragged. */
@@ -99,6 +101,17 @@ export function NoteCard(handle: Handle<NoteCardProps>) {
               </a>
             </nav>
           )}
+        {handle.props.canHide && (
+          <CommandForm
+            data={data}
+            kind="hide-note"
+            fields={{ card: card.id, value: true }}
+          >
+            <button class="note-hide" disabled={handle.props.pending}>
+              {t("guided.hide")}
+            </button>
+          </CommandForm>
+        )}
         {handle.props.canMove && (
           <details class="note-move" data-move-card={card.id}>
             <summary>{t("collect.moveNote")}</summary>
