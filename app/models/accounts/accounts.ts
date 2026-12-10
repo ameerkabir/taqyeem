@@ -1,4 +1,5 @@
 import { sql, type Database } from "remix/data-table";
+import { idList } from "../../data/id-list.ts";
 
 export interface Account {
   id: string;
@@ -16,9 +17,9 @@ export async function findAccount(db: Database, id: string): Promise<Account | n
 }
 
 /** Links members to the account, unless another account already holds them. */
-export async function linkMembers(db: Database, accountId: string, memberIds: string[]) {
-  for (let id of memberIds) {
-    await db.exec(sql`UPDATE members SET account_id = ${accountId} WHERE id = ${id} AND account_id IS NULL`);
+export async function linkMembers(db: Database, accountId: string, memberIds: readonly string[]) {
+  if (memberIds.length) {
+    await db.exec(sql`UPDATE members SET account_id = ${accountId} WHERE id IN ${idList(memberIds)} AND account_id IS NULL`);
   }
 }
 
@@ -40,15 +41,11 @@ export interface BoardListing {
 }
 
 /** The boards behind these members, for the "My boards" list. */
-export async function boardsForMembers(db: Database, memberIds: string[]): Promise<BoardListing[]> {
-  let listings: BoardListing[] = [];
-  for (let id of memberIds) {
-    let result = await db.exec(sql`SELECT b.id AS boardId, b.title, b.status, m.role
-      FROM members m JOIN boards b ON b.id = m.board_id WHERE m.id = ${id}`);
-    let row = result.rows?.[0] as BoardListing | undefined;
-    if (row) {
-      listings.push(row);
-    }
+export async function boardsForMembers(db: Database, memberIds: readonly string[]): Promise<BoardListing[]> {
+  if (!memberIds.length) {
+    return [];
   }
-  return listings.sort((a, b) => a.title.localeCompare(b.title));
+  let result = await db.exec(sql`SELECT b.id AS boardId, b.title, b.status, m.role
+    FROM members m JOIN boards b ON b.id = m.board_id WHERE m.id IN ${idList(memberIds)}`);
+  return ((result.rows ?? []) as unknown as BoardListing[]).sort((a, b) => a.title.localeCompare(b.title));
 }

@@ -12,12 +12,14 @@ sign-in gets them back without passwords, and gives a "My boards" list.
 
 remix-run/remix#11964 proposes `createMagicLinkAuthProvider()` and
 `createEmailOTPAuthProvider()` for `remix/auth` (open, unreviewed, not in Remix 3.1.0).
-`app/auth/email-sign-in.ts` copies its behaviour so we can switch when it ships:
+`app/auth/email-sign-in/` (one provider per file) copies its behaviour so we can switch when it ships:
 
 - One live credential per address and method. A new email replaces the earlier link and
   code, and only once the email was sent. At most one email per address per minute.
 - Link tokens are 256-bit; only their SHA-256 is stored. Codes are 6 digits; only an
-  HMAC keyed by `SESSION_SECRET` is stored. Changing that secret voids pending codes.
+  HMAC keyed by the session secrets is stored. The current secret signs new codes and the
+  previous one (`SESSION_SECRET_PREVIOUS`, 0012) still verifies, so a rotation keeps
+  pending codes working.
 - A credential is deleted when it is checked, so it works once and two requests cannot
   share one attempt. A wrong code is put back with one more attempt; 3 wrong attempts end it.
 - Links are built from `APP_URL`, never from the request's Host.
@@ -79,8 +81,10 @@ sets `APP_URL` and `EMAIL_FROM`.
   the display name and avatar, and the notes that member wrote (marked when posted
   without a name). Other members' names and notes are not included. It works signed out
   too, for this browser's boards.
-- Deleting the account unlinks its memberships, deletes pending codes and links for the
-  address, and deletes the account row. Other devices are signed out on their next
+- Deleting the account deletes pending codes and links for the address, then the account
+  row, which unlinks its memberships through the foreign key in the same statement. D1 has
+  no transactions; in this order a failure part way leaves the account whole, and deleting
+  again finishes. Other devices are signed out on their next
   request, because the auth scheme no longer finds the account. Boards and their content
   stay: they belong to the board, and the facilitator can delete the whole board (0011).
 - Expired codes and links are deleted whenever a new one is stored.

@@ -11,13 +11,9 @@ import { withSecurityHeaders } from "./bootstrap/security-headers.ts";
 import { createCloudflareSignInMail, logSignInMail, type EmailBinding } from "./bootstrap/sign-in-mail.ts";
 import type { EmailSignIn } from "./app/middleware/dependencies.ts";
 
-interface SignInEnv {
-  APP_ENV?: string;
-  APP_URL?: string;
-  EMAIL_FROM?: string;
-  EMAIL?: EmailBinding;
-  SESSION_SECRET: string;
-}
+type SignInEnv = Pick<Cloudflare.Env, "SESSION_SECRET"> &
+  Partial<Pick<Cloudflare.Env, "APP_ENV" | "APP_URL" | "EMAIL_FROM">> &
+  RotationEnv & { EMAIL?: EmailBinding };
 
 /**
  * Email sign-in needs the site's address and a sender. Without the binding, development
@@ -33,7 +29,7 @@ export function emailSignInFrom(env: SignInEnv): EmailSignIn | null {
       : env.APP_ENV === "production"
         ? null
         : logSignInMail;
-  return mail ? { appUrl: env.APP_URL, codeSecret: env.SESSION_SECRET, mail } : null;
+  return mail ? { appUrl: env.APP_URL, codeSecrets: sessionSecrets(env), mail } : null;
 }
 
 /**
@@ -48,7 +44,9 @@ interface RotationEnv {
  * The keys that sign and verify cookies: the current secret signs, and the previous one,
  * while set, is still accepted so a rotation signs nobody out.
  */
-export function sessionSecrets(env: Pick<Cloudflare.Env, "SESSION_SECRET"> & RotationEnv) {
+export function sessionSecrets(
+  env: Pick<Cloudflare.Env, "SESSION_SECRET"> & RotationEnv,
+): [string, ...string[]] {
   if (!env.SESSION_SECRET) {
     throw new Error("SESSION_SECRET is required");
   }

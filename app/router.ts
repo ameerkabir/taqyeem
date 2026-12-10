@@ -33,18 +33,16 @@ import appearanceController from "./actions/appearance/controller.ts";
 import localeController from "./actions/locale/controller.ts";
 import newBoardController from "./actions/new-board/controller.tsx";
 import joinController from "./actions/join/controller.tsx";
-import {
-  myBoardsAction,
-  signInCodeController,
-  signInController,
-  signInLinkController,
-  signOutAction,
-} from "./actions/account/controller.tsx";
+import { signInController } from "./actions/sign-in/controller.tsx";
+import { signInCodeController } from "./actions/sign-in/code-controller.tsx";
+import { signInLinkController } from "./actions/sign-in/link-controller.tsx";
+import { myBoardsAction } from "./actions/account/my-boards.tsx";
+import { signOutAction } from "./actions/account/sign-out.ts";
 import {
   accountAction,
   accountDeleteAction,
   accountExportAction,
-} from "./actions/account-settings/controller.tsx";
+} from "./actions/account/controller.tsx";
 
 // Static files under `public/` and compiled client scripts under `/assets/*` are served
 // directly by Vite in dev and by Cloudflare's Workers Assets in production (see

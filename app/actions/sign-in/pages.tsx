@@ -1,37 +1,20 @@
 import type { Handle } from "remix/component";
+import { MAX_EMAIL_LENGTH } from "../../auth/email-sign-in/address.ts";
+import { CODE_DIGITS } from "../../auth/email-sign-in/crypto.ts";
 import { isolate } from "../../i18n/translator.ts";
 import type { I18n } from "../../middleware/locale.ts";
 import { routes } from "../../routes.ts";
-import type { BoardListing } from "../../models/accounts/accounts.ts";
-import { Document } from "../document.tsx";
-import {
-  errorStyle,
-  fieldStyle,
-  formStyle,
-  hintStyle,
-  inputStyle,
-  pageStyle,
-  panelStyle,
-  submitStyle,
-  titleStyle,
-} from "../new-board/styles.ts";
+import { PanelPage } from "../../ui/panel-page.tsx";
+import { errorStyle, fieldStyle, formStyle, hintStyle, inputStyle, submitStyle } from "../new-board/styles.ts";
 
-function Shell(handle: Handle<{ i18n: I18n; title: string; children?: any }>) {
+/** The sign-in pages, which lead back home. */
+function SignInPanel(handle: Handle<{ i18n: I18n; title: string; children?: any }>) {
   return () => {
     let { i18n, title, children } = handle.props;
-    let { t } = i18n;
     return (
-      <Document i18n={i18n} title={t("page.title", { title, suffix: t("app.name") })}>
-        <main mix={pageStyle}>
-          <section mix={panelStyle} aria-labelledby="account-title">
-            <a href={routes.home.href()}>{t("newBoard.back")}</a>
-            <h1 id="account-title" mix={titleStyle}>
-              {title}
-            </h1>
-            {children}
-          </section>
-        </main>
-      </Document>
+      <PanelPage i18n={i18n} title={title} back={{ href: routes.home.href(), label: i18n.t("newBoard.back") }}>
+        {children}
+      </PanelPage>
     );
   };
 }
@@ -44,7 +27,7 @@ export function SignInPage(
     let { i18n, email, returnTo, error } = handle.props;
     let { t } = i18n;
     return (
-      <Shell i18n={i18n} title={t("account.signIn.title")}>
+      <SignInPanel i18n={i18n} title={t("account.signIn.title")}>
         <p id="sign-in-hint" mix={hintStyle}>
           {t("account.signIn.intro")}
         </p>
@@ -55,7 +38,7 @@ export function SignInPage(
               type="email"
               name="email"
               required
-              maxLength={254}
+              maxLength={MAX_EMAIL_LENGTH}
               autoComplete="email"
               dir="ltr"
               value={email}
@@ -74,7 +57,7 @@ export function SignInPage(
             {t("account.send")}
           </button>
         </form>
-      </Shell>
+      </SignInPanel>
     );
   };
 }
@@ -90,7 +73,7 @@ export function CodePage(
     let { i18n, email, error, restart } = handle.props;
     let { t } = i18n;
     return (
-      <Shell i18n={i18n} title={t("account.code.title")}>
+      <SignInPanel i18n={i18n} title={t("account.code.title")}>
         <p id="code-hint" mix={hintStyle}>
           {t("account.code.intro", { email: isolate(email) })}
         </p>
@@ -103,8 +86,8 @@ export function CodePage(
                 name="code"
                 required
                 inputMode="numeric"
-                pattern="[0-9 ]{6,7}"
-                maxLength={7}
+                pattern={`[0-9 ]{${CODE_DIGITS},${CODE_DIGITS + 1}}`}
+                maxLength={CODE_DIGITS + 1}
                 autoComplete="one-time-code"
                 dir="ltr"
                 aria-invalid={error ? "true" : undefined}
@@ -128,7 +111,7 @@ export function CodePage(
           </p>
         )}
         <a href={routes.signIn.index.href()}>{t("account.otherEmail")}</a>
-      </Shell>
+      </SignInPanel>
     );
   };
 }
@@ -143,16 +126,16 @@ export function ConfirmPage(handle: Handle<{ i18n: I18n; token?: string; error?:
     let { t } = i18n;
     if (!token || error) {
       return (
-        <Shell i18n={i18n} title={t("account.confirm.title")}>
+        <SignInPanel i18n={i18n} title={t("account.confirm.title")}>
           <p role="alert" mix={errorStyle}>
             {error ?? t("account.expired")}
           </p>
           <a href={routes.signIn.index.href()}>{t("account.send")}</a>
-        </Shell>
+        </SignInPanel>
       );
     }
     return (
-      <Shell i18n={i18n} title={t("account.confirm.title")}>
+      <SignInPanel i18n={i18n} title={t("account.confirm.title")}>
         <p mix={hintStyle}>{t("account.confirm.body")}</p>
         <form method="post" action={routes.signInLink.action.href()} mix={formStyle}>
           <input type="hidden" name="token" value={token} />
@@ -160,50 +143,7 @@ export function ConfirmPage(handle: Handle<{ i18n: I18n; token?: string; error?:
             {t("account.confirm.submit")}
           </button>
         </form>
-      </Shell>
-    );
-  };
-}
-
-export function MyBoardsPage(
-  handle: Handle<{ i18n: I18n; boards: BoardListing[]; email?: string }>,
-) {
-  return () => {
-    let { i18n, boards, email } = handle.props;
-    let { t } = i18n;
-    return (
-      <Shell i18n={i18n} title={t("account.boards.title")}>
-        {boards.length === 0 ? (
-          <p mix={hintStyle}>{t("account.boards.empty")}</p>
-        ) : (
-          <ul class="my-boards">
-            {boards.map((board) => (
-              <li key={board.boardId}>
-                <a href={routes.board.href({ boardId: board.boardId })} dir="auto">
-                  {board.title}
-                </a>{" "}
-                <span>
-                  ·{" "}
-                  {board.role === "organiser"
-                    ? t("guided.facilitator")
-                    : t("guided.participant")}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {email ? (
-          <form method="post" action={routes.signOut.href()}>
-            <p mix={hintStyle}>{t("account.boards.signedInAs", { email: isolate(email) })}</p>
-            <button type="submit">{t("account.signOut")}</button>
-          </form>
-        ) : (
-          <p mix={hintStyle}>
-            {t("account.boards.signInPrompt")}{" "}
-            <a href={routes.signIn.index.href()}>{t("account.signIn.title")}</a>
-          </p>
-        )}
-      </Shell>
+      </SignInPanel>
     );
   };
 }

@@ -63,8 +63,8 @@ export interface SignInMail {
 export interface EmailSignIn {
   /** The site's own address, e.g. https://qulrayak.com; links are built from it, never from Host. */
   appUrl: string;
-  /** Keys the stored code digests. */
-  codeSecret: string;
+  /** Key the stored code digests: the first signs, any verifies (as with session secrets). */
+  codeSecrets: readonly [string, ...string[]];
   mail: SignInMail;
 }
 

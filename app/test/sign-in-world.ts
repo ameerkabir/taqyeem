@@ -19,7 +19,7 @@ export async function world(options: { enabled?: boolean; failSend?: boolean } =
       ? null
       : {
           appUrl: "https://qulrayak.example",
-          codeSecret: "test-only-code-secret",
+          codeSecrets: ["test-only-code-secret"] as [string],
           mail: {
             async send(message: SignInMessage) {
               if (options.failSend) {
