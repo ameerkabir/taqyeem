@@ -21,7 +21,7 @@ describe('root controller', () => {
       (await router.fetch(new URL(routes.home.href(), 'http://localhost'), { headers: { 'Accept-Language': language } })).text()
     let html = await page('en')
     let header = html.slice(html.indexOf('<header class="app-shell"'), html.indexOf('</header>'))
-    // The browser opens and closes it: the button names the popover, no script involved.
+    // The browser opens it: the button names the popover. preferences.js only closes it.
     let toggle = header.match(/<button[^>]*class="menu-toggle"[^>]*>/)?.[0] ?? ''
     assert.match(toggle, /type="button"/)
     assert.match(toggle, /popovertarget="site-menu"/)

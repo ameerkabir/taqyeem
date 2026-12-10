@@ -2380,8 +2380,8 @@
 /* Site menu. The preferences live once in the page, in #site-menu (a popover).
    - Wide screens, and browsers without popovers: shown inline in the header, as before.
    - Phones with popovers: hidden behind the ☰ button, opened as a panel under the header.
-   The browser does the rest without script: Esc and tapping outside close it,
-   aria-expanded is kept on the button, and focus returns to it. */
+   The browser closes it on Esc and tapping outside, keeps aria-expanded on the button and
+   returns focus to it. preferences.js closes it after a choice and on navigation. */
 @layer app {
   /* Inline by default: undo the browser's popover styles (author styles beat them). */
   #site-menu {
