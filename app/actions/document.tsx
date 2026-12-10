@@ -49,13 +49,29 @@ export function Document(handle: Handle<DocumentProps>) {
       description: i18n.t("preview.description"),
     };
 
+    // Client navigation diffs the new page into this one. preferences.js sets the theme
+    // (from the system setting when there is no cookie) and data-js after load, and the
+    // server cannot know them, so keep them rather than strip them on every link.
     return (
-      <html lang={i18n.locale} dir={i18n.dir} data-theme={i18n.appearance}>
+      <html
+        lang={i18n.locale}
+        dir={i18n.dir}
+        data-theme={i18n.appearance}
+        data-rmx-preserve-attrs="data-theme data-js"
+      >
         <head>
           <meta charSet="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
+          {/* Head nodes are keyed so client navigation matches them by key, not position.
+              Unkeyed, the robots meta (on some pages only) shifted every link below it, so
+              each stylesheet was swapped for its neighbour's href and refetched: the page
+              lost its styles until they loaded again. */}
           {!handle.props.indexable && (
-            <meta name="robots" content="noindex, nofollow" />
+            <meta
+              name="robots"
+              content="noindex, nofollow"
+              data-rmx-key="robots"
+            />
           )}
           {PRELOADED_FONTS.map((href) => (
             <link
@@ -64,22 +80,41 @@ export function Document(handle: Handle<DocumentProps>) {
               as="font"
               type="font/woff2"
               crossOrigin="anonymous"
+              data-rmx-key={`preload:${href}`}
             />
           ))}
-          <link rel="stylesheet" href="/app.css" />
+          <link rel="stylesheet" href="/app.css" data-rmx-key="css:app" />
           {/* Linked here, not @imported from final.css, so it loads alongside it. */}
-          <link rel="stylesheet" href="/fonts/final/fonts.css" />
-          <link rel="stylesheet" href="/final.css" />
-          <script src="/preferences.js"></script>
-          <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+          <link
+            rel="stylesheet"
+            href="/fonts/final/fonts.css"
+            data-rmx-key="css:fonts"
+          />
+          <link rel="stylesheet" href="/final.css" data-rmx-key="css:final" />
+          <script src="/preferences.js" data-rmx-key="preferences"></script>
+          <link
+            rel="icon"
+            href="/favicon.svg"
+            type="image/svg+xml"
+            data-rmx-key="icon:svg"
+          />
           <link
             rel="icon"
             href="/favicon-32.png"
             sizes="32x32"
             type="image/png"
+            data-rmx-key="icon:png"
           />
-          <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-          <link rel="manifest" href="/manifest.webmanifest" />
+          <link
+            rel="apple-touch-icon"
+            href="/apple-touch-icon.png"
+            data-rmx-key="icon:apple"
+          />
+          <link
+            rel="manifest"
+            href="/manifest.webmanifest"
+            data-rmx-key="manifest"
+          />
           <meta name="theme-color" content="#0E5A45" />
           <meta name="description" content={preview.description} />
           <meta property="og:type" content="website" />
@@ -94,7 +129,11 @@ export function Document(handle: Handle<DocumentProps>) {
           <meta name="twitter:image" content={SOCIAL_IMAGE_URL} />
           <title>{title}</title>
           {head}
-          <script type="module" src={CLIENT_ENTRY_SRC}></script>
+          <script
+            type="module"
+            src={CLIENT_ENTRY_SRC}
+            data-rmx-key="client"
+          ></script>
         </head>
         <body>
           <header class="app-shell">
@@ -139,6 +178,7 @@ export function Document(handle: Handle<DocumentProps>) {
                   {i18n.t("account.settings.title")}
                 </a>
               </nav>
+              {/* aria-pressed is set by preferences.js; keep it across client navigation. */}
               <form
                 class="appearance"
                 method="post"
@@ -155,6 +195,7 @@ export function Document(handle: Handle<DocumentProps>) {
                   name="appearance"
                   value="light"
                   data-appearance="light"
+                  data-rmx-preserve-attrs="aria-pressed"
                 >
                   {i18n.t("guided.light")}
                 </button>
@@ -163,6 +204,7 @@ export function Document(handle: Handle<DocumentProps>) {
                   name="appearance"
                   value="dark"
                   data-appearance="dark"
+                  data-rmx-preserve-attrs="aria-pressed"
                 >
                   {i18n.t("guided.dark")}
                 </button>
