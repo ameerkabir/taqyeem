@@ -1,8 +1,10 @@
 import * as assert from "remix/assert";
 import { describe, it } from "remix/test";
 import {
+  backoffDelay,
   heartbeatEveryMs,
   heartbeatTimeoutMs,
+  startHeartbeat,
   startLiveUpdates,
   type LiveStatus,
 } from "./live-updates.ts";
@@ -24,26 +26,24 @@ function setup() {
   let revisions: number[] = [];
   let reconnects = 0;
   let statuses: LiveStatus[] = [];
-  let reconnectNow = startLiveUpdates(
-    controller.signal,
-    "ws://localhost/boards/abc/live",
-    {
-      onRevision(revision) {
-        revisions.push(revision);
-      },
-      onReconnect() {
-        reconnects += 1;
-      },
-      onStatus(status) {
-        statuses.push(status);
-      },
+  let reconnectNow = startLiveUpdates({
+    signal: controller.signal,
+    url: "ws://localhost/boards/abc/live",
+    onRevision(revision) {
+      revisions.push(revision);
     },
-    () => {
+    onReconnect() {
+      reconnects += 1;
+    },
+    onStatus(status) {
+      statuses.push(status);
+    },
+    createSocket() {
       let socket = new FakeSocket();
       sockets.push(socket);
       return socket as unknown as WebSocket;
     },
-  );
+  });
   let latest = () => sockets[sockets.length - 1];
   let emit = (type: "open" | "close") => {
     latest().dispatchEvent(new Event(type));
@@ -54,18 +54,64 @@ function setup() {
   return { reconnectNow, sockets, latest, controller, revisions, statuses, reconnects: () => reconnects, emit, send };
 }
 
+describe("backoffDelay", () => {
+  it("doubles from 1 second up to 30 seconds", () => {
+    assert.deepEqual(
+      [0, 1, 2, 3, 4, 5, 6, 20].map(backoffDelay),
+      [1_000, 2_000, 4_000, 8_000, 16_000, 30_000, 30_000, 30_000],
+    );
+  });
+});
+
+describe("heartbeat", () => {
+  it("pings, waits for an answer, and reports a silent socket once", (t) => {
+    let timers = t.useFakeTimers();
+    let sent: string[] = [];
+    let dead = 0;
+    let heartbeat = startHeartbeat({ send: (data) => sent.push(String(data)) }, () => dead++);
+    timers.advance(heartbeatEveryMs);
+    assert.deepEqual(sent, ["ping"]);
+    heartbeat.alive();
+    timers.advance(heartbeatEveryMs);
+    assert.equal(sent.length, 2);
+    timers.advance(heartbeatTimeoutMs);
+    assert.equal(dead, 1);
+    heartbeat.stop();
+    timers.advance(heartbeatEveryMs * 3);
+    assert.equal(dead, 1);
+  });
+
+  it("counts a failed send as dead", (t) => {
+    let timers = t.useFakeTimers();
+    let dead = 0;
+    let heartbeat = startHeartbeat(
+      {
+        send() {
+          throw new Error("closed");
+        },
+      },
+      () => dead++,
+    );
+    timers.advance(heartbeatEveryMs);
+    assert.equal(dead, 1);
+    heartbeat.stop();
+  });
+});
+
 describe("live updates", () => {
   it("reports that access ended", () => {
     let ended = 0;
     let socket = new EventTarget() as WebSocket;
     socket.close = () => {};
     let controller = new AbortController();
-    startLiveUpdates(
-      controller.signal,
-      "wss://example.test/live",
-      { onRevision() {}, onReconnect() {}, onAccessEnded: () => ended++ },
-      () => socket,
-    );
+    startLiveUpdates({
+      signal: controller.signal,
+      url: "wss://example.test/live",
+      onRevision() {},
+      onReconnect() {},
+      onAccessEnded: () => ended++,
+      createSocket: () => socket,
+    });
     socket.dispatchEvent(new MessageEvent("message", { data: '{"revision":2}' }));
     socket.dispatchEvent(new MessageEvent("message", { data: '{"access":"ended"}' }));
     assert.equal(ended, 1);
