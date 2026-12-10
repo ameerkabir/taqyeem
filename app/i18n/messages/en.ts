@@ -202,6 +202,13 @@ export const en = {
     "A theme with this name already exists. Use a different name or add the selected notes to that theme.",
   "guided.error.locked":
     "This command is unavailable at the current stage. Your draft is kept.",
+  "guided.error.recorded": "This note's topic already has an outcome, a decision or actions, so it cannot be hidden now.",
+  "guided.hide": "Hide",
+  "guided.unhide": "Show again",
+  "guided.hiddenNotes": "Hidden notes ({count})",
+  "guided.hiddenNotesHint": "Only you and each note's author can see these. They are left out of themes, voting and the meeting record.",
+  "guided.yourHiddenNotes": "Your hidden notes",
+  "guided.hiddenByFacilitator": "Hidden by the facilitator. Only you and the facilitator can see it.",
   "guided.error.budget":
     "All your votes are used. Remove a selection to choose another topic.",
   "guided.refresh": "Refresh session",
@@ -214,6 +221,9 @@ export const en = {
   "guided.facilitator": "Facilitator",
   "guided.participant": "Participant",
   "guided.joined": "{count} joined",
+  "guided.connection.connected": "Connected",
+  "guided.connection.reconnecting": "Reconnecting…",
+  "guided.connection.offline": "Offline",
   "guided.invite": "Invitation link",
   "guided.copyInvite": "Copy invitation link",
   "guided.inviteCopied": "Link copied",
@@ -475,4 +485,7 @@ export const en = {
   "avatar.letter-ya": "Letter ya",
   "guided.memberList": "Who has joined",
   "guided.moreMembers": "+{count} more",
+  "preview.description": "Honest team feedback, then decisions and actions, in Arabic or English.",
+  "preview.joinTitle": "Join {title} on Qul Rayak",
+  "preview.joinDescription": "You are invited to share feedback. Add your notes, with or without your name.",
 } as const;

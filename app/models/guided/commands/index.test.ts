@@ -35,6 +35,6 @@ describe("command handlers", () => {
       .filter(([, handler]) => handler.changesEvidence)
       .map(([kind]) => kind)
       .sort();
-    assert.deepEqual(rereads, ["configure", "move-note", "reopen"]);
+    assert.deepEqual(rereads, ["configure", "hide-note", "move-note", "reopen"]);
   });
 });

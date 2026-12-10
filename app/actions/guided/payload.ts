@@ -44,6 +44,13 @@ export function viewerPayload(view: SessionView, memberId: string) {
     ...view,
     model: "guided-v1",
     cards: view.cards.map((card) => redactCard(card, memberId)),
+    // Hidden notes reach only the facilitator (all of them) and each note's author (their own).
+    hiddenCards: (view.hiddenCards ?? [])
+      .filter(
+        (card) =>
+          memberId === view.board.organiserMemberId || card.memberId === memberId,
+      )
+      .map((card) => redactCard(card, memberId)),
     state,
     memberId,
     counts:

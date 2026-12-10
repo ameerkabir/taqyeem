@@ -15,6 +15,8 @@ export type WorkspaceProps = {
   initialView?: InitialView;
 };
 
+export type Connection = "connected" | "reconnecting" | "offline";
+
 /** Everything the workspace changes while it is on screen. */
 export interface WorkspaceState {
   /** The newest session payload this viewer has. */
@@ -26,6 +28,8 @@ export interface WorkspaceState {
   filter: string;
   // Feedback about requests.
   status: string;
+  /** Whether live updates are arriving; shown quietly in the header. */
+  connection: Connection;
   error: string;
   pending: boolean;
   needsJoin: boolean;
@@ -54,6 +58,8 @@ export function createWorkspaceState(props: WorkspaceProps): WorkspaceState {
     expanded: false,
     filter: parseActionFilter(props.initialView?.filter),
     status: "",
+    // The page itself just arrived, so start from the calm state.
+    connection: "connected",
     error: "",
     pending: false,
     needsJoin: false,

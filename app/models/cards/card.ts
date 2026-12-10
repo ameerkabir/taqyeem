@@ -59,9 +59,9 @@ function findBySubmission(
 
 /**
  * Idempotent per (board, member, submissionId): a repeat returns the original card, and is
- * not counted against the rate limit. The limit is count-then-insert, so two truly
- * concurrent requests can overshoot it by a card; that is accepted (it is spam protection,
- * not an invariant). Duplicates, by contrast, are prevented by a unique constraint.
+ * not counted against the rate limit. The limit is checked inside the INSERT itself, one
+ * statement, so concurrent posts cannot overshoot it. Duplicates are prevented by a unique
+ * constraint. A deleted note no longer counts (see docs/decisions/0008-rate-limits.md).
  *
  * The window is compared in SQL against the database clock (the same clock that stamps
  * created_at), so no JavaScript clock is involved.
@@ -78,35 +78,21 @@ export async function createCard(
   }
 
   let windowSeconds = limits.windowMs / 1000;
-  let usage = await db.exec(sql`
-    SELECT count(*) AS recent,
-           CAST((julianday(min(created_at)) - julianday('now')) * 86400.0
-                + ${windowSeconds} + 0.999 AS INTEGER) AS retry_after
-    FROM cards
-    WHERE board_id = ${card.boardId}
-      AND member_id = ${card.memberId}
-      AND created_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ${`-${windowSeconds} seconds`})
-  `);
-  let { recent, retry_after } = usage.rows?.[0] ?? {};
-  if (Number(recent) >= limits.maxCards) {
-    return { ok: false, retryAfter: Math.max(1, Number(retry_after)) };
-  }
-
+  let since = `-${windowSeconds} seconds`;
+  let inserted;
   try {
-    let row = await db.create(
-      cards,
-      {
-        id: card.id,
-        board_id: card.boardId,
-        category_id: card.categoryId,
-        member_id: card.memberId,
-        submission_id: submissionId,
-        body: card.body.trim(),
-        is_anonymous: card.isAnonymous ? 1 : 0,
-      },
-      { returnRow: true },
-    );
-    return { ok: true, card: toCard(row, 0) };
+    inserted = await db.exec(sql`
+      INSERT INTO cards (id, board_id, category_id, member_id, submission_id, body, is_anonymous)
+      SELECT ${card.id}, ${card.boardId}, ${card.categoryId}, ${card.memberId}, ${submissionId},
+             ${card.body.trim()}, ${card.isAnonymous ? 1 : 0}
+      WHERE (
+        SELECT count(*) FROM cards
+        WHERE board_id = ${card.boardId}
+          AND member_id = ${card.memberId}
+          AND created_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ${since})
+      ) < ${limits.maxCards}
+      RETURNING *
+    `);
   } catch (error) {
     // A concurrent request may have inserted the same submission first.
     let winner = await findBySubmission(db, card.boardId, card.memberId, submissionId);
@@ -115,6 +101,23 @@ export async function createCard(
     }
     throw error; // not a duplicate: a real failure
   }
+
+  let row = inserted.rows?.[0] as CardRow | undefined;
+  if (row) {
+    return { ok: true, card: toCard(row, 0) };
+  }
+
+  // Refused by the limit: say when the oldest note in the window leaves it.
+  let usage = await db.exec(sql`
+    SELECT CAST((julianday(min(created_at)) - julianday('now')) * 86400.0
+                + ${windowSeconds} + 0.999 AS INTEGER) AS retry_after
+    FROM cards
+    WHERE board_id = ${card.boardId}
+      AND member_id = ${card.memberId}
+      AND created_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ${since})
+  `);
+  let retryAfter = Number(usage.rows?.[0]?.retry_after);
+  return { ok: false, retryAfter: Number.isFinite(retryAfter) ? Math.max(1, retryAfter) : 1 };
 }
 
 export async function listCards(db: Database, boardId: string): Promise<Card[]> {

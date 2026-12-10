@@ -10,6 +10,7 @@ import { decision, live, outcome } from "./discuss.ts";
 import { complete, disposition, editProposal, propose } from "./proposals.ts";
 import { advance, reopen } from "./progression.ts";
 import { attachNote, notes } from "./late-notes.ts";
+import { hideNote } from "./hide.ts";
 import type { CommandHandler } from "./types.ts";
 
 export type { CommandContext, CommandHandler } from "./types.ts";
@@ -17,6 +18,7 @@ export type { CommandContext, CommandHandler } from "./types.ts";
 /** Every command kind the session accepts. Anything else is `invalid`. */
 export const handlers: Readonly<Record<string, CommandHandler>> = {
   "move-note": moveNote,
+  "hide-note": hideNote,
   configure,
   ready,
   budget,
