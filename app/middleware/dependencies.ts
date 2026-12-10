@@ -45,6 +45,20 @@ const unlimited: RateLimits = {
   },
 };
 
+/** Sends a sign-in link. No provider is chosen yet (spike), so production has none. */
+export interface SignInMail {
+  send(message: { to: string; link: string; locale: string }): Promise<void>;
+}
+
+export const signInMailContext = createContextKey<SignInMail | null>();
+
+// Outside production the link is logged, so the flow can be tried without an email provider.
+const logSignInMail: SignInMail = {
+  async send({ to, link }) {
+    console.log(`[sign-in] link for ${to}: ${link}`);
+  },
+};
+
 export const boardEventsContext = createContextKey<BoardEvents>();
 
 const silentBoardEvents: BoardEvents = {
@@ -63,6 +77,8 @@ export interface AppDependencies {
   rateLimits?: RateLimits;
   /** The Worker supplies the board's Durable Object; the default keeps limits in memory. */
   passcodes?: PasscodeService;
+  /** Sign-in email; defaults to logging the link outside production, none in production. */
+  signInMail?: SignInMail | null;
 }
 
 export const databaseContext = createContextKey<Database>();
@@ -76,6 +92,7 @@ export function loadAppDependencies({
   boardEvents = silentBoardEvents,
   rateLimits = unlimited,
   passcodes = localPasscodes,
+  signInMail = config.appEnv === "production" ? null : logSignInMail,
 }: AppDependencies): Middleware<
   [
     { key: typeof databaseContext; value: Database; property: "db" },
@@ -96,6 +113,11 @@ export function loadAppDependencies({
       value: PasscodeService;
       property: "passcodes";
     },
+    {
+      key: typeof signInMailContext;
+      value: SignInMail | null;
+      property: "signInMail";
+    },
   ]
 > {
   return (context, next) => {
@@ -105,6 +127,7 @@ export function loadAppDependencies({
     context.set(boardEventsContext, boardEvents, { property: "boardEvents" });
     context.set(rateLimitsContext, rateLimits, { property: "rateLimits" });
     context.set(passcodesContext, passcodes, { property: "passcodes" });
+    context.set(signInMailContext, signInMail, { property: "signInMail" });
     return next();
   };
 }
