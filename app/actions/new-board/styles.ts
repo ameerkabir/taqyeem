@@ -63,19 +63,6 @@ export const inputStyle = css({
   },
 });
 
-export const categoriesStyle = css({
-  display: "grid",
-  gap: "var(--space-2)",
-  listStyle: "none",
-  padding: 0,
-  marginBlock: "var(--space-3)",
-  "& li": {
-    padding: "var(--space-3)",
-    border: "1px solid var(--color-border)",
-    borderRadius: "var(--radius-md)",
-  },
-});
-
 export const submitStyle = css({
   inlineSize: "100%",
   minBlockSize: "var(--target-min)",
