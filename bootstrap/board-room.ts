@@ -52,6 +52,14 @@ export class BoardRoom extends DurableObject {
     closeOlderThan(this.ctx.getWebSockets(), version);
   }
 
+  async boardDeleted(): Promise<void> {
+    await this.ctx.storage.deleteAlarm();
+    await this.ctx.storage.deleteAll();
+    // The one thing kept: no socket authorised before the deletion may arrive after it.
+    await this.ctx.storage.put(MINIMUM_VERSION, Number.MAX_SAFE_INTEGER);
+    closeOlderThan(this.ctx.getWebSockets(), Number.MAX_SAFE_INTEGER);
+  }
+
   // Hashing runs here because a Durable Object's CPU allowance is far larger than a request's.
   hashPasscode(passcode: string): Promise<string> {
     return hashPasscode(passcode);

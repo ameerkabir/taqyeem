@@ -8,6 +8,7 @@ import {
 } from "./middleware/dependencies.ts";
 import { loadSession } from "./sessions.ts";
 import { loadBoardAccess } from "./middleware/board-access.ts";
+import deleteBoardController from "./actions/delete-board/controller.tsx";
 import passcodeController from "./actions/passcode/controller.tsx";
 import passcodeSettingsController from "./actions/passcode-settings/controller.tsx";
 
@@ -60,8 +61,9 @@ export function createAppRouter(options: AppRouterOptions) {
     ],
   });
 
-  router.map({ home: routes.home }, controller);
+  router.map({ home: routes.home, privacy: routes.privacy }, controller);
   router.map(routes.board, boardController);
+  router.map(routes.deleteBoard, deleteBoardController);
   router.map(routes.sessionState, stateController);
   router.map(routes.editAction, editActionController);
   router.map(routes.sessionCommand, commandController);
