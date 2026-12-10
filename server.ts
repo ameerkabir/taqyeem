@@ -10,7 +10,7 @@ import { createBoardPasscodes } from "./bootstrap/board-passcodes.ts";
 import { withSecurityHeaders } from "./bootstrap/security-headers.ts";
 
 /**
- * An optional secret, set only while rotating SESSION_SECRET (docs/decisions/0011-secret-rotation.md).
+ * An optional secret, set only while rotating SESSION_SECRET (docs/decisions/0012-secret-rotation.md).
  * Not in wrangler.jsonc's required secrets, so it is not in the generated Env type.
  */
 interface RotationEnv {
