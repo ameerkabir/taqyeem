@@ -174,6 +174,19 @@ describe("createCard", () => {
     });
   });
 
+  it("cannot be overshot by posts sent at the same moment", async () => {
+    await withDb(async (db) => {
+      let { board, organiser, categories } = await createBoard(db, input);
+      let results = await Promise.all(
+        Array.from({ length: 15 }, (_, n) =>
+          createCard(db, newCard(board, categories[0].id, organiser.id), `burst${n}`, limits),
+        ),
+      );
+      assert.equal(results.filter((result) => result.ok).length, limits.maxCards);
+      assert.equal(await countCards(db), limits.maxCards);
+    });
+  });
+
   it("bases retryAfter on when the oldest card in the window expires", async () => {
     await withDb(async (db) => {
       let { board, organiser, categories } = await createBoard(db, input);

@@ -5,7 +5,7 @@ import worker from "../server.ts";
 import { createAppRouter } from "../app/router.ts";
 import { testDatabase } from "../app/test/dependencies.ts";
 import { countingLimiter } from "../app/test/rate-limits.ts";
-import { withSecurityHeaders } from "./security-headers.ts";
+import { HSTS, withSecurityHeaders } from "./security-headers.ts";
 
 const env = {
   APP_ENV: "test",
@@ -177,5 +177,15 @@ describe("security headers", () => {
     let file = readFileSync(new URL("../public/_headers", import.meta.url), "utf8");
     assert.ok(file.includes("X-Content-Type-Options: nosniff"));
     assert.ok(file.includes("Referrer-Policy: same-origin"));
+    assert.ok(file.includes(`Strict-Transport-Security: ${HSTS}`));
+  });
+
+  it("ask browsers to stay on HTTPS for this host only, and only when served over HTTPS", async () => {
+    let secure = await fetchWorker("https://qulrayak.com/");
+    assert.equal(secure.headers.get("Strict-Transport-Security"), "max-age=31536000");
+    // Nothing that would be hard to take back.
+    assert.ok(!/includeSubDomains|preload/i.test(HSTS));
+    let local = await fetchWorker("http://localhost/");
+    assert.equal(local.headers.get("Strict-Transport-Security"), null);
   });
 });

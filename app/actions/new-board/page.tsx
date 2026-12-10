@@ -10,7 +10,6 @@ import {
   MAX_PASSCODE_LENGTH,
   MIN_PASSCODE_LENGTH,
 } from "../../data/limits.ts";
-import { defaultCategoryLabels } from "../../data/board-defaults.ts";
 import {
   pageStyle,
   panelStyle,
@@ -19,7 +18,6 @@ import {
   formStyle,
   fieldStyle,
   inputStyle,
-  categoriesStyle,
   submitStyle,
   errorStyle,
 } from "./styles.ts";
@@ -158,15 +156,6 @@ export function NewBoardPage(handle: Handle<NewBoardPageProps>) {
                 selected={values?.organiserAvatar ?? randomDefaultAvatar()}
               />
 
-              <details>
-                <summary>{t("newBoard.categoriesHeading")}</summary>
-                <p mix={hintStyle}>{t("newBoard.categoriesHint")}</p>
-                <ul mix={categoriesStyle}>
-                  {defaultCategoryLabels(t).map((label) => (
-                    <li key={label}>{label}</li>
-                  ))}
-                </ul>
-              </details>
 
               <button type="submit" mix={submitStyle}>
                 {t("newBoard.submit")}
