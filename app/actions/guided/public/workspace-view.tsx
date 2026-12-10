@@ -1,9 +1,12 @@
-import { moderatedStages } from "../../../models/guided/stages.ts";
 // Works out, for one render, everything the stage sections need.
 import { routes } from "../../../routes.ts";
+import { canModerateNotes } from "../../../models/guided/stages.ts";
 import type { Proposal } from "../../../models/guided/session.ts";
 import { topics as sourceTopics } from "../../../models/guided/topics.ts";
-import { canFilterActions, matchesActionFilter } from "../client/action-filter.ts";
+import {
+  canFilterActions,
+  matchesActionFilter,
+} from "../client/action-filter.ts";
 import type { Clipboard } from "../client/clipboard.ts";
 import type { Editors } from "../client/editors.ts";
 import { laneLayout } from "../client/lanes.ts";
@@ -120,8 +123,8 @@ export function buildWorkspaceView(
           text.value = card.body;
         }
         select.value =
-          (topic ?? topics.find((t) => card && t.notes.includes(card.id)))?.id ??
-          "";
+          (topic ?? topics.find((t) => card && t.notes.includes(card.id)))
+            ?.id ?? "";
       },
       afterEditorOpened,
     );
@@ -194,19 +197,17 @@ export function buildWorkspaceView(
         locale={locale}
         readOnly={readOnly}
         canMove={canMoveNotes(context)}
-        canHide={
-          facilitator &&
-          !readOnly &&
-          !archived &&
-          moderatedStages.includes(state.stage)
-        }
+        canHide={facilitator && !readOnly && canModerateNotes(state.stage)}
         pending={ui.pending}
         dragging={drag.draggedId() === card.id}
         card={card}
         select={select}
         rootId={rootId}
         onCapture={(card) =>
-          capture(card, topics.find((topic) => topic.notes.includes(card.id)))
+          capture(
+            card,
+            topics.find((topic) => topic.notes.includes(card.id)),
+          )
         }
       />
     ),

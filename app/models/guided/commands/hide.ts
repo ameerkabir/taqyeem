@@ -1,5 +1,6 @@
-import { moderatedStages } from "../stages.ts";
-import { topics } from "../topics.ts";
+import type { SessionView, SharedSession } from "../types.ts";
+import { canModerateNotes } from "../stages.ts";
+import { topics, type Theme } from "../topics.ts";
 import { requireThat } from "../validation.ts";
 import type { CommandHandler } from "./types.ts";
 
@@ -15,52 +16,83 @@ export const hideNote: CommandHandler = {
   facilitatorOnly: true,
   changesEvidence: true,
   apply({ view, state, command }) {
-    requireThat(moderatedStages.includes(state.stage), "forbidden", 403);
+    requireThat(canModerateNotes(state.stage), "forbidden", 403);
     requireThat(typeof command.value === "boolean", "invalid", 400);
-    let id = command.card;
-    let hidden = new Set(state.hidden ?? []);
-
-    if (!command.value) {
-      requireThat(
-        typeof id === "string" && (view.hiddenCards ?? []).some((card) => card.id === id),
-        "invalid",
-        400,
-      );
-      hidden.delete(id);
-      state.hidden = [...hidden];
-      return;
-    }
-
-    requireThat(
-      typeof id === "string" && view.cards.some((card) => card.id === id),
-      "invalid",
-      400,
-    );
-    let before = topics(view).map((topic) => topic.id);
-    state.themes = state.themes
-      .map((theme) => ({ ...theme, notes: theme.notes.filter((note) => note !== id) }))
-      .filter((theme) => theme.notes.length > 0);
-    let remaining = new Set(
-      topics({ cards: view.cards.filter((card) => card.id !== id), state }).map((t) => t.id),
-    );
-    let vanished = before.filter((topic) => !remaining.has(topic));
-    requireThat(
-      vanished.every(
-        (topic) =>
-          !state.outcomes[topic] &&
-          !state.decisions[topic] &&
-          !state.proposals.some((proposal) => proposal.topic === topic),
-      ),
-      "recorded",
-      409,
-    );
-    for (let [member, chosen] of Object.entries(state.votes)) {
-      state.votes[member] = chosen.filter((topic) => !vanished.includes(topic));
-    }
-    if (vanished.includes(state.liveTopic)) {
-      state.liveTopic = [...remaining][0] ?? "";
-    }
-    hidden.add(id);
-    state.hidden = [...hidden];
+    requireThat(typeof command.card === "string", "invalid", 400);
+    if (command.value) hide(view, state, command.card);
+    else show(view, state, command.card);
   },
 };
+
+function show(view: SessionView, state: SharedSession, id: string) {
+  requireThat(
+    (view.hiddenCards ?? []).some((card) => card.id === id),
+    "invalid",
+    400,
+  );
+  state.hidden = (state.hidden ?? []).filter((hidden) => hidden !== id);
+}
+
+function hide(view: SessionView, state: SharedSession, id: string) {
+  requireThat(
+    view.cards.some((card) => card.id === id),
+    "invalid",
+    400,
+  );
+  let after = withoutNote(view.cards, state, id);
+  requireThat(nothingRecorded(state, after.vanished), "recorded", 409);
+  state.themes = after.themes;
+  state.votes = after.votes;
+  state.liveTopic = after.liveTopic;
+  state.hidden = [...new Set([...(state.hidden ?? []), id])];
+}
+
+type NoteState = Pick<SharedSession, "themes" | "votes" | "liveTopic">;
+
+/**
+ * The themes, votes and live topic once note `id` is gone, and the topics that went with it.
+ * Pure: `state` is left as it was.
+ */
+export function withoutNote(
+  cards: readonly { id: string; body: string }[],
+  state: NoteState,
+  id: string,
+) {
+  let themes: Theme[] = state.themes
+    .map((theme) => ({
+      ...theme,
+      notes: theme.notes.filter((note) => note !== id),
+    }))
+    .filter((theme) => theme.notes.length > 0);
+  let remaining = topics({
+    cards: cards.filter((card) => card.id !== id),
+    state: { themes },
+  });
+  let left = new Set(remaining.map((topic) => topic.id));
+  let vanished = topics({ cards, state })
+    .map((topic) => topic.id)
+    .filter((topic) => !left.has(topic));
+  let votes = Object.fromEntries(
+    Object.entries(state.votes).map(([member, chosen]) => [
+      member,
+      chosen.filter((topic) => !vanished.includes(topic)),
+    ]),
+  );
+  let liveTopic = vanished.includes(state.liveTopic)
+    ? (remaining[0]?.id ?? "")
+    : state.liveTopic;
+  return { themes, votes, liveTopic, vanished };
+}
+
+/** Whether none of `vanished` has an outcome, a decision or a proposed action. */
+export function nothingRecorded(
+  state: Pick<SharedSession, "outcomes" | "decisions" | "proposals">,
+  vanished: readonly string[],
+) {
+  return vanished.every(
+    (topic) =>
+      !state.outcomes[topic] &&
+      !state.decisions[topic] &&
+      !state.proposals.some((proposal) => proposal.topic === topic),
+  );
+}

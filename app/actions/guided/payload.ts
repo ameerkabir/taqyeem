@@ -28,6 +28,17 @@ export function redactMeetingRecord(
  * no receipts or rate-limit history, anonymous authors hidden, and vote totals
  * only once a ballot has closed.
  */
+/** Hidden notes reach only the facilitator (all of them) and each note's author (their own). */
+export function visibleHiddenCards(
+  view: Pick<SessionView, "board" | "hiddenCards">,
+  memberId: string,
+) {
+  let facilitator = memberId === view.board.organiserMemberId;
+  return (view.hiddenCards ?? []).filter(
+    (card) => facilitator || card.memberId === memberId,
+  );
+}
+
 export function viewerPayload(view: SessionView, memberId: string) {
   const state = {
     ...view.state,
@@ -44,13 +55,9 @@ export function viewerPayload(view: SessionView, memberId: string) {
     ...view,
     model: "guided-v1",
     cards: view.cards.map((card) => redactCard(card, memberId)),
-    // Hidden notes reach only the facilitator (all of them) and each note's author (their own).
-    hiddenCards: (view.hiddenCards ?? [])
-      .filter(
-        (card) =>
-          memberId === view.board.organiserMemberId || card.memberId === memberId,
-      )
-      .map((card) => redactCard(card, memberId)),
+    hiddenCards: visibleHiddenCards(view, memberId).map((card) =>
+      redactCard(card, memberId),
+    ),
     state,
     memberId,
     counts:
