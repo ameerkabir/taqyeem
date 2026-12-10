@@ -32,7 +32,12 @@ per-form state, so native forms keep working. A request with neither header is a
 browsers send at least one on cross-site posts, and other clients do not carry a victim's
 cookies.
 
+## HSTS
+
+- `Strict-Transport-Security: max-age=31536000` on HTTPS responses and static files (#24).
+  It covers this host only: `includeSubDomains` and preloading are left out, because they
+  are the parts that are hard to undo.
+
 ## Not done
 
-- `Strict-Transport-Security` is left to a separate choice, because it is hard to undo.
 - Link-preview tags from #9.
