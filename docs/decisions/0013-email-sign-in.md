@@ -1,6 +1,6 @@
 # Email sign-in by code or link (spike)
 
-Status: spike, not for merge as is. Number 0011 is taken by #79.
+Status: spike, not for merge as is.
 
 ## Why
 
