@@ -36,8 +36,8 @@ Binding docs: <https://developers.cloudflare.com/workers/runtime-apis/bindings/r
 
 ## Known gaps
 
-- The note limit (`app/data/limits.ts`) counts rows before inserting, so concurrent posts
-  can exceed it, and deleting a note frees its slot.
+- Deleting a note frees its slot in the note limit (`app/data/limits.ts`). Concurrent posts
+  can no longer exceed it: the count is part of the INSERT.
 - Anyone with a board link can fill it to 100 with made-up names (about two minutes from one
   address). Nothing removes members, so new people are then kept out for good. Existing
   members are unaffected. A passcode (#10) narrows who can do this; letting the facilitator

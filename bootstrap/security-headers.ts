@@ -1,3 +1,6 @@
+/** Also in public/_headers for static files; keep the two in step. */
+export const HSTS = "max-age=31536000";
+
 /**
  * Headers for every response the Worker generates, including errors and rejections. Static
  * files are served without the Worker; public/_headers covers those.
@@ -40,6 +43,11 @@ export function withSecurityHeaders(request: Request, response: Response): Respo
   // cross-origin protection rejects when there is no Sec-Fetch-Site header.
   headers.set("Referrer-Policy", "same-origin");
   headers.set("X-Frame-Options", "DENY");
+  // HTTPS only: browsers ignore it over HTTP, and local development stays on HTTP. One year,
+  // this host only: no includeSubDomains and no preload list, the parts that are hard to undo.
+  if (secure) {
+    headers.set("Strict-Transport-Security", HSTS);
+  }
   // Only the home page may be indexed. Listing what is allowed, not what is private, means an
   // oddly encoded board path cannot slip through.
   if (url.pathname !== "/") {
