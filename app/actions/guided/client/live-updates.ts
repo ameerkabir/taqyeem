@@ -10,7 +10,58 @@ export const heartbeatTimeoutMs = 10_000;
 /** Whether announcements are arriving. Offline is the browser's to say, not the socket's. */
 export type LiveStatus = "connected" | "reconnecting";
 
-interface LiveHandlers {
+/**
+ * How long to wait before reopening after `failures` drops in a row:
+ * 1s, then 2s, 4s and so on up to 30s.
+ */
+export function backoffDelay(failures: number): number {
+  return Math.min(firstDelayMs * 2 ** Math.max(failures, 0), longestDelayMs);
+}
+
+export interface Heartbeat {
+  /** Something arrived, so the socket works and the pending answer is not needed. */
+  alive(): void;
+  stop(): void;
+}
+
+/**
+ * Pings an open socket every 25s and calls `onDead` when no message arrives within
+ * 10s of a ping, since phones can keep a dead socket looking open.
+ */
+export function startHeartbeat(
+  socket: Pick<WebSocket, "send">,
+  onDead: () => void,
+): Heartbeat {
+  let deadline: ReturnType<typeof setTimeout> | undefined;
+  let interval = setInterval(() => {
+    if (deadline !== undefined) {
+      return;
+    }
+    try {
+      socket.send(HEARTBEAT_PING);
+    } catch {
+      onDead();
+      return;
+    }
+    deadline = setTimeout(onDead, heartbeatTimeoutMs);
+  }, heartbeatEveryMs);
+  return {
+    alive() {
+      clearTimeout(deadline);
+      deadline = undefined;
+    },
+    stop() {
+      clearInterval(interval);
+      clearTimeout(deadline);
+      deadline = undefined;
+    },
+  };
+}
+
+export interface LiveOptions {
+  /** Keeps the socket open until this aborts. */
+  signal: AbortSignal;
+  url: string;
   /** A revision announced by the board's socket. */
   onRevision(revision: number): void;
   /** The socket is back after a drop, so announcements may have been missed. */
@@ -19,28 +70,30 @@ interface LiveHandlers {
   onAccessEnded?(): void;
   /** The socket opened, or was lost and is being retried. */
   onStatus?(status: LiveStatus): void;
+  /** Opens the socket; tests pass a fake. */
+  createSocket?(url: string): WebSocket;
 }
 
 /**
  * Keeps one socket to the board open until `signal` aborts. A dropped socket is
- * reopened after 1s, then 2s, 4s and so on up to 30s. A socket that does not answer
- * the heartbeat counts as dropped, since phones can keep a dead one looking open.
+ * reopened after `backoffDelay`, and one that misses its heartbeat counts as dropped.
  *
  * Returns a function that skips the wait when a retry is pending.
  */
-export function startLiveUpdates(
-  signal: AbortSignal,
-  url: string,
-  { onRevision, onReconnect, onAccessEnded, onStatus }: LiveHandlers,
-  createSocket: (url: string) => WebSocket = (address) => {
-    return new WebSocket(address);
-  },
-): () => void {
+export function startLiveUpdates({
+  signal,
+  url,
+  onRevision,
+  onReconnect,
+  onAccessEnded,
+  onStatus,
+  createSocket = (address) => new WebSocket(address),
+}: LiveOptions): () => void {
   if (signal.aborted) {
     return () => {};
   }
   let retry: ReturnType<typeof setTimeout> | undefined;
-  let delay = firstDelayMs;
+  let failures = 0;
   let dropped = false;
   let stopCurrent = () => {};
 
@@ -48,13 +101,11 @@ export function startLiveUpdates(
     retry = undefined;
     let socket = createSocket(url);
     let own = new AbortController();
-    let heartbeat: ReturnType<typeof setInterval> | undefined;
-    let deadline: ReturnType<typeof setTimeout> | undefined;
+    let heartbeat: Heartbeat | undefined;
 
     function stop() {
       own.abort();
-      clearInterval(heartbeat);
-      clearTimeout(deadline);
+      heartbeat?.stop();
       try {
         socket.close();
       } catch {
@@ -71,31 +122,20 @@ export function startLiveUpdates(
       stop();
       dropped = true;
       onStatus?.("reconnecting");
-      retry = setTimeout(connect, delay);
-      delay = Math.min(delay * 2, longestDelayMs);
+      retry = setTimeout(connect, backoffDelay(failures));
+      failures += 1;
     }
 
     socket.addEventListener(
       "open",
       () => {
-        delay = firstDelayMs;
+        failures = 0;
         onStatus?.("connected");
         if (dropped) {
           dropped = false;
           onReconnect();
         }
-        heartbeat = setInterval(() => {
-          if (deadline !== undefined) {
-            return;
-          }
-          try {
-            socket.send(HEARTBEAT_PING);
-          } catch {
-            drop();
-            return;
-          }
-          deadline = setTimeout(drop, heartbeatTimeoutMs);
-        }, heartbeatEveryMs);
+        heartbeat = startHeartbeat(socket, drop);
       },
       { signal: own.signal },
     );
@@ -103,8 +143,7 @@ export function startLiveUpdates(
       "message",
       (event) => {
         // Anything arriving shows the socket works.
-        clearTimeout(deadline);
-        deadline = undefined;
+        heartbeat?.alive();
         if (event.data === HEARTBEAT_PONG) {
           return;
         }

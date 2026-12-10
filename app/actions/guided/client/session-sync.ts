@@ -116,7 +116,9 @@ export function startSync(context: WorkspaceContext): void {
   // said so, and one that only looks alive is caught by its heartbeat.
   window.addEventListener("offline", showConnection, { signal });
   window.addEventListener("online", showConnection, { signal });
-  let reconnectNow = startLiveUpdates(signal, liveUrl.href, {
+  let reconnectNow = startLiveUpdates({
+    signal,
+    url: liveUrl.href,
     onStatus(status) {
       live = status;
       showConnection();
