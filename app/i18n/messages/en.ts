@@ -516,6 +516,7 @@ export const en = {
   "discuss.actions": "Actions for this topic",
   "discuss.noActions": "No actions recorded for this topic yet.",
   "shell.menu": "Menu",
+  "shell.nav": "Site",
 
   "avatar.legend": "Pick an avatar",
   "avatar.hint": "Shown next to your name. Notes you post without your name never show it",
