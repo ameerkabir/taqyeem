@@ -37,7 +37,3 @@ cookies.
 - `Strict-Transport-Security: max-age=31536000` on HTTPS responses and static files (#24).
   It covers this host only: `includeSubDomains` and preloading are left out, because they
   are the parts that are hard to undo.
-
-## Not done
-
-- Link-preview tags from #9.
