@@ -26,6 +26,20 @@ const CLIENT_ENTRY_SRC = import.meta.env?.DEV
   ? "/client.ts"
   : "/assets/client.js";
 
+/**
+ * Fonts every page draws with, fetched before the stylesheets ask for them so the text
+ * does not flash in a fallback font on load, back or refresh. Both scripts, since every page
+ * has some of each (the language switcher, the logo). Files are in
+ * public/fonts/final/fonts.css (Alexandria headings, Readex Pro body) and app.css (Rubik logo).
+ */
+export const PRELOADED_FONTS: readonly string[] = [
+  "/fonts/final/font-3.woff2", // Alexandria, Latin
+  "/fonts/final/font-0.woff2", // Alexandria, Arabic
+  "/fonts/final/font-7.woff2", // Readex Pro, Latin
+  "/fonts/final/font-4.woff2", // Readex Pro, Arabic
+  "/fonts/rubik-latin-600.woff2",
+];
+
 export function Document(handle: Handle<DocumentProps>) {
   return () => {
     let { children, head, i18n } = handle.props;
@@ -43,11 +57,27 @@ export function Document(handle: Handle<DocumentProps>) {
           {!handle.props.indexable && (
             <meta name="robots" content="noindex, nofollow" />
           )}
+          {PRELOADED_FONTS.map((href) => (
+            <link
+              rel="preload"
+              href={href}
+              as="font"
+              type="font/woff2"
+              crossOrigin="anonymous"
+            />
+          ))}
           <link rel="stylesheet" href="/app.css" />
+          {/* Linked here, not @imported from final.css, so it loads alongside it. */}
+          <link rel="stylesheet" href="/fonts/final/fonts.css" />
           <link rel="stylesheet" href="/final.css" />
           <script src="/preferences.js"></script>
           <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-          <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+          <link
+            rel="icon"
+            href="/favicon-32.png"
+            sizes="32x32"
+            type="image/png"
+          />
           <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
           <link rel="manifest" href="/manifest.webmanifest" />
           <meta name="theme-color" content="#0E5A45" />
@@ -102,8 +132,12 @@ export function Document(handle: Handle<DocumentProps>) {
             <div id="site-menu" class="shell-preferences" popover="auto">
               {/* Account opens sign-in first when signed out, so the header needs no session. */}
               <nav class="site-nav" aria-label={i18n.t("shell.nav")}>
-                <a href={routes.myBoards.href()}>{i18n.t("account.boards.title")}</a>
-                <a href={routes.account.href()}>{i18n.t("account.settings.title")}</a>
+                <a href={routes.myBoards.href()}>
+                  {i18n.t("account.boards.title")}
+                </a>
+                <a href={routes.account.href()}>
+                  {i18n.t("account.settings.title")}
+                </a>
               </nav>
               <form
                 class="appearance"
