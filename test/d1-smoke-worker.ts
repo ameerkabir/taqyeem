@@ -1,3 +1,4 @@
+import {deleteBoard} from "../app/models/boards/delete.ts";
 import {readPasscode,writePasscode} from "../app/models/passcodes/store.ts";
 import {insertMember,BoardFullError} from "../app/models/members/member.ts";
 import {MAX_BOARD_MEMBERS} from "../app/data/limits.ts";
@@ -302,12 +303,29 @@ export default {
       check((await readPasscode(db, id))!.hash === null, "D1 removed passcode keeps its row");
       let session = createSession();
       session.set(`board-member:${id}`, actor);
+      session.set("board-member:another", "someone");
       let token = await createDatabaseSessionStorage(db).save(session);
       check(
         (await createDatabaseSessionStorage(db).read(token)).get(
           `board-member:${id}`,
         ) === actor,
         "D1 storage survives fresh instances",
+      );
+      // Cascades must get past the guards that protect notes and meeting records.
+      check(!(await deleteBoard(db, id, crypto.randomUUID())), "D1 refuses deletion by a non-organiser");
+      check(await deleteBoard(db, id, actor), "D1 deletes a board with closed meeting records");
+      let left = await db.exec(
+        `SELECT (SELECT COUNT(*) FROM members WHERE board_id=?1) + (SELECT COUNT(*) FROM categories WHERE board_id=?1)
+          + (SELECT COUNT(*) FROM cards WHERE board_id=?1) + (SELECT COUNT(*) FROM votes WHERE board_id=?1)
+          + (SELECT COUNT(*) FROM guided_sessions WHERE board_id=?1) + (SELECT COUNT(*) FROM guided_closures WHERE board_id=?1)
+          + (SELECT COUNT(*) FROM guided_command_receipts WHERE board_id=?1) + (SELECT COUNT(*) FROM board_passcodes WHERE board_id=?1) AS n`,
+        [id],
+      );
+      check(Number(left.rows?.[0].n) === 0, "D1 cascade removes every board row");
+      let remaining = await createDatabaseSessionStorage(db).read(token);
+      check(
+        remaining.get(`board-member:${id}`) === undefined && remaining.get("board-member:another") === "someone",
+        "D1 removes only the deleted board from browser sessions",
       );
       return Response.json({
         ok: true,
@@ -350,7 +368,18 @@ export default {
       let current = await upgrade(2);
       check(current.status === 101, "room accepts the new version");
       current.webSocket!.accept();
-      current.webSocket!.close();
+      let farewell: string[] = [];
+      current.webSocket!.addEventListener("message", (event) => farewell.push(String(event.data)));
+      await room.boardDeleted();
+      for (let i = 0; i < 50 && !farewell.length; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      }
+      check(farewell[0] === '{"access":"ended"}', "a deleted board tells its sockets");
+      check((await upgrade(1000)).status === 403, "a deleted board takes no more sockets");
+      check(
+        (await room.verifyPasscode("a", "right-one", hash)) === "ok",
+        "deletion erased the recorded attempts",
+      );
       return Response.json({ ok: true, room: true });
     });
     return router.fetch(request);

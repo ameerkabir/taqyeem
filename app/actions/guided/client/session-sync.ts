@@ -49,6 +49,11 @@ export async function refreshSession(
       location.assign(routes.passcode.index.href({ boardId: board.id }));
       return;
     }
+    // The board was deleted: the board address now says so.
+    if (response.status === 404) {
+      location.assign(routes.board.href({ boardId: board.id }));
+      return;
+    }
     if (isNotMemberResponse(response)) {
       state.needsJoin = true;
       state.error = t("access.joinBoard");
