@@ -1,11 +1,20 @@
 import * as assert from "remix/assert";
 import { describe, it } from "remix/test";
-import { startLiveUpdates } from "./live-updates.ts";
+import {
+  heartbeatEveryMs,
+  heartbeatTimeoutMs,
+  startLiveUpdates,
+  type LiveStatus,
+} from "./live-updates.ts";
 
 class FakeSocket extends EventTarget {
   closed = false;
+  sent: string[] = [];
   close() {
     this.closed = true;
+  }
+  send(data: string) {
+    this.sent.push(data);
   }
 }
 
@@ -14,6 +23,7 @@ function setup() {
   let controller = new AbortController();
   let revisions: number[] = [];
   let reconnects = 0;
+  let statuses: LiveStatus[] = [];
   let reconnectNow = startLiveUpdates(
     controller.signal,
     "ws://localhost/boards/abc/live",
@@ -23,6 +33,9 @@ function setup() {
       },
       onReconnect() {
         reconnects += 1;
+      },
+      onStatus(status) {
+        statuses.push(status);
       },
     },
     () => {
@@ -38,7 +51,7 @@ function setup() {
   let send = (data: string) => {
     latest().dispatchEvent(new MessageEvent("message", { data }));
   };
-  return { reconnectNow, sockets, latest, controller, revisions, reconnects: () => reconnects, emit, send };
+  return { reconnectNow, sockets, latest, controller, revisions, statuses, reconnects: () => reconnects, emit, send };
 }
 
 describe("live updates", () => {
@@ -123,5 +136,53 @@ describe("live updates", () => {
     assert.equal(f.latest().closed, true);
     f.send('{"revision":8}');
     assert.deepEqual(f.revisions, []);
+  });
+
+  it("reports connected and reconnecting as the socket opens and drops", (t) => {
+    let timers = t.useFakeTimers();
+    let f = setup();
+    f.emit("open");
+    f.emit("close");
+    timers.advance(1_000);
+    f.emit("open");
+    assert.deepEqual(f.statuses, ["connected", "reconnecting", "connected"]);
+  });
+
+  it("keeps a socket that answers the heartbeat", (t) => {
+    let timers = t.useFakeTimers();
+    let f = setup();
+    f.emit("open");
+    timers.advance(heartbeatEveryMs);
+    for (let round = 0; round < 3; round++) {
+      assert.equal(f.latest().sent.at(-1), "ping");
+      timers.advance(heartbeatTimeoutMs - 1);
+      f.send("pong");
+      timers.advance(heartbeatEveryMs - heartbeatTimeoutMs + 1);
+    }
+    assert.equal(f.sockets.length, 1);
+    assert.equal(f.latest().closed, false);
+    // Three answered, and the fourth just sent.
+    assert.equal(f.latest().sent.length, 4);
+    assert.deepEqual(f.revisions, []);
+  });
+
+  it("replaces a socket that looks open but stopped answering", (t) => {
+    let timers = t.useFakeTimers();
+    let f = setup();
+    f.emit("open");
+    timers.advance(heartbeatEveryMs + heartbeatTimeoutMs - 1);
+    assert.equal(f.sockets.length, 1);
+    timers.advance(1);
+    let dead = f.sockets[0];
+    assert.equal(dead.closed, true);
+    assert.deepEqual(f.statuses, ["connected", "reconnecting"]);
+    timers.advance(1_000);
+    assert.equal(f.sockets.length, 2);
+    // The dead socket's late close does not schedule a second retry.
+    dead.dispatchEvent(new Event("close"));
+    timers.advance(5_000);
+    assert.equal(f.sockets.length, 2);
+    f.emit("open");
+    assert.equal(f.reconnects(), 1);
   });
 });

@@ -7,7 +7,11 @@ import {
 } from "./command-outcome.ts";
 import { startLiveUpdates } from "./live-updates.ts";
 import { startPolling } from "./page-lifecycle.ts";
-import { translatorFor, type WorkspaceContext } from "./workspace-state.ts";
+import {
+  translatorFor,
+  type Connection,
+  type WorkspaceContext,
+} from "./workspace-state.ts";
 
 /** The server answered, so drop the "connection interrupted" notice. */
 function clearInterrupted(context: WorkspaceContext): void {
@@ -93,7 +97,25 @@ export function startSync(context: WorkspaceContext): void {
     location.href,
   );
   liveUrl.protocol = location.protocol === "https:" ? "wss:" : "ws:";
+  // The socket's own view, overruled while the browser says it is offline.
+  let live: Connection = "connected";
+  let showConnection = () => {
+    let next: Connection = navigator.onLine === false ? "offline" : live;
+    if (state.connection !== next) {
+      state.connection = next;
+      context.update();
+    }
+  };
+  showConnection();
+  // Back online shows the socket's own view: a socket that dropped meanwhile has
+  // said so, and one that only looks alive is caught by its heartbeat.
+  window.addEventListener("offline", showConnection, { signal });
+  window.addEventListener("online", showConnection, { signal });
   let reconnectNow = startLiveUpdates(signal, liveUrl.href, {
+    onStatus(status) {
+      live = status;
+      showConnection();
+    },
     onRevision(revision) {
       if (revision > state.data.revision && !state.pending && !state.needsJoin) {
         void refreshSession(context);

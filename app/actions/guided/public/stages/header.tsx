@@ -16,6 +16,11 @@ export function boardHeading(v: WorkspaceView) {
         <p>
           {v.facilitator ? t("guided.facilitator") : t("guided.participant")} ·{" "}
           {t("guided.joined", { count: data.members.length })}
+          <span class="connection js-only" data-connection={v.connection}>
+            <span aria-hidden="true">·</span>
+            <span class="connection-dot" aria-hidden="true"></span>
+            {t(`guided.connection.${v.connection}`)}
+          </span>
           {v.facilitator && (
             <>
               {" · "}

@@ -21,6 +21,16 @@ next free one.
 
 Membership is checked when the socket opens, not again while it stays open.
 
+## Heartbeat and indicator (#17)
+
+- Every 25s the browser sends `ping` on an open socket. The room answers `pong` through
+  `setWebSocketAutoResponse`, so the object is not woken for it.
+- No message within 10s counts as a drop: the socket is closed and the usual backoff
+  starts. Any message counts as an answer. A dead socket is replaced within 35s.
+- The header shows **Connected**, **Reconnecting…** or **Offline**. Offline comes from the
+  browser's `offline` event; the other two come from the socket.
+- The phone test script is `docs/testing/realtime.md`.
+
 ## Observed
 
 | Check | Where | Result |
@@ -53,5 +63,4 @@ Membership is checked when the socket opens, not again while it stays open.
 ## Follow-ups
 
 - Poll less often while the socket is healthy. Until then requests are not reduced.
-- A socket can look open when it is dead; there is no heartbeat to detect that.
 - Presence is out of scope here (#18).

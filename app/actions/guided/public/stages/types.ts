@@ -9,6 +9,7 @@ import type {
   Topic,
 } from "../../../../models/guided/session.ts";
 import type { ViewerPayload } from "../../payload.ts";
+import type { Connection } from "../../client/workspace-state.ts";
 import type { CommandProps } from "../command-form.tsx";
 
 /** The view options read from the URL when the workspace first renders. */
@@ -47,6 +48,7 @@ export interface WorkspaceView {
   pending: boolean;
   error: string;
   status: string;
+  connection: Connection;
   needsJoin: boolean;
   rootId: string;
   locale: Locale;

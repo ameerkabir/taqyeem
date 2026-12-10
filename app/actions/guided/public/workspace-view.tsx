@@ -147,6 +147,7 @@ export function buildWorkspaceView(
     pending: ui.pending,
     error: ui.error,
     status: ui.status,
+    connection: ui.connection,
     needsJoin: ui.needsJoin,
     rootId,
     locale,
