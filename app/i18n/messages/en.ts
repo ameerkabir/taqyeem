@@ -475,4 +475,7 @@ export const en = {
   "avatar.letter-ya": "Letter ya",
   "guided.memberList": "Who has joined",
   "guided.moreMembers": "+{count} more",
+  "preview.description": "Honest team feedback, then decisions and actions, in Arabic or English.",
+  "preview.joinTitle": "Join {title} on Qul Rayak",
+  "preview.joinDescription": "You are invited to share feedback. Add your notes, with or without your name.",
 } as const;

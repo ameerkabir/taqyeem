@@ -34,6 +34,9 @@ export default createController(routes.joinBoard, {
         return toBoard(board.id, section);
       }
       let invitation = invitationFor(board, members, context.i18n.t);
+      // What a link preview bot fetches. Checked here too, not only by the passcode gate in
+      // front of this route, so a protected board's title can never reach a preview.
+      let passcode = await context.models.getPasscode(board.id);
       return context.render(
         <JoinPage
           {...invitation}
@@ -42,6 +45,7 @@ export default createController(routes.joinBoard, {
           boardTitle={board.title}
           closed={board.status === "closed"}
           section={section}
+          nameInPreview={!passcode?.hash}
           submitError={
             members.length >= MAX_BOARD_MEMBERS
               ? context.i18n.t("join.error.boardFull", { max: MAX_BOARD_MEMBERS })

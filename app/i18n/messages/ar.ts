@@ -483,4 +483,7 @@ export const ar = {
   "avatar.letter-ya": "حرف الياء",
   "guided.memberList": "من انضم",
   "guided.moreMembers": "و{count} آخرون",
+  "preview.description": "ملاحظات صريحة من فريقك، ثم قرارات وإجراءات، بالعربية أو الإنجليزية.",
+  "preview.joinTitle": "انضم إلى {title} على قول رايك",
+  "preview.joinDescription": "أنت مدعو لمشاركة رأيك. أضف ملاحظاتك، باسمك أو بدونه.",
 } as const satisfies CatalogueShape;
