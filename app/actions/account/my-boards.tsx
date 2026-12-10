@@ -56,7 +56,11 @@ export function MyBoardsPage(
         )}
         {email ? (
           <form method="post" action={routes.signOut.href()}>
-            <p mix={hintStyle}>{t("account.boards.signedInAs", { email: isolate(email) })}</p>
+            <p mix={hintStyle}>
+              {t("account.boards.signedInAs", { email: isolate(email) })}
+              {" · "}
+              <a href={routes.account.href()}>{t("account.settings.title")}</a>
+            </p>
             <button type="submit">{t("account.signOut")}</button>
           </form>
         ) : (
