@@ -84,6 +84,70 @@ export const en = {
   "account.signOut": "Sign out",
   "account.mail.subject": "Your Qul Rayak sign-in code: {code}",
   "account.mail.body": "Your sign-in code is {code}. It works once, for 10 minutes.\n\nOr open this link to sign in on this device (it works once, for 15 minutes):\n{link}\n\nIf you didn't ask to sign in, you can ignore this email.",
+  "account.settings.title": "Account",
+  "account.export.heading": "Your data",
+  "account.export.body": "Download everything stored about you: your email, the boards you joined, the names you used there and the notes you wrote.",
+  "account.export.link": "Download my data (JSON)",
+  "account.delete.heading": "Delete account",
+  "account.delete.body": "This erases your email and signs you out on every device. Boards and what you wrote on them stay; a board's facilitator can delete the whole board.",
+  "account.delete.confirm": "I understand this can't be undone",
+  "account.delete.confirmRequired": "Tick the box to confirm.",
+  "account.delete.submit": "Delete my account",
+  "account.deleted.title": "Account deleted",
+  "account.deleted.body": "Your email and account are erased. Boards you joined on this device stay listed here until this browser's session ends.",
+
+  "delete.link": "Delete board",
+  "delete.heading": "Delete this board",
+  "delete.which": "You are about to delete {title}",
+  "delete.warning":
+    "This removes the board for everyone: its notes, names, votes, decisions, actions and meeting records. It cannot be undone from the app",
+  "delete.confirm": "I understand that this permanently deletes the board",
+  "delete.unconfirmed": "Tick the box to confirm",
+  "delete.submit": "Delete board permanently",
+  "delete.cancel": "Cancel and return to the board",
+  "delete.done": "The board was deleted",
+
+  "privacy.link": "Privacy",
+  "privacy.heading": "Privacy",
+  "privacy.stored.heading": "What is stored",
+  "privacy.stored.board":
+    "A board's name, its sections, notes, themes, votes, decisions and actions (including who suggested and who owns an action, and its due date), the record saved each time a meeting is closed, and which member did what, and when",
+  "privacy.stored.names":
+    "The name you type when you create or join a board. Boards need no email address or account",
+  "privacy.stored.passcode":
+    "For a board with a passcode, a hash of it, not the passcode itself",
+  "privacy.stored.address":
+    "Your network address is used to limit how often boards are created and joined. The app does not save it with the board. After a wrong passcode, a keyed fingerprint of the address is kept for up to about an hour to limit guessing",
+  "privacy.who.heading": "Who can see a board",
+  "privacy.who.link":
+    "Without a passcode, anyone with the link sees the board's name, the facilitator's name, how many joined and the current step, can find out whether a particular name is already taken, and can join. With a passcode, they need it first",
+  "privacy.who.members": "Everyone who has joined sees the board's contents and the names of its members",
+  "privacy.who.anonymous":
+    "A note posted without your name is not shown with your name to other members, including the facilitator. Other members do not see how you voted. The app still records both",
+  "privacy.who.operator":
+    "Whoever runs this service can read what is in its database, including who wrote a note posted without a name and how members voted. The service runs on Cloudflare",
+  "privacy.account.heading": "If you sign in",
+  "privacy.account.email": "Signing in is optional. If you do, your email address is stored to send you sign-in codes and links, and to bring your boards to your other devices",
+  "privacy.account.codes": "Sign-in codes and links are stored only in scrambled form, and are deleted once used or once a newer one is stored after they expire",
+  "privacy.account.sender": "Sign-in emails are sent through Cloudflare Email Service",
+  "privacy.account.rights": "On the Account page you can download everything stored about you, or delete your account. Deleting it erases your email; boards and what you wrote on them stay",
+  "privacy.browser.heading": "In your browser",
+  "privacy.browser.session":
+    "A cookie holds a random id. Against that id the server keeps which boards you joined, and as which member, so you stay signed in. This lasts 30 days from the last time you created or joined a board; expired entries are removed later",
+  "privacy.browser.passcode": "After you enter a board's passcode, a cookie remembers that for 30 days",
+  "privacy.browser.preferences":
+    "Your language and light or dark choice are remembered in cookies for a year; the light or dark choice is also saved in browser storage",
+  "privacy.browser.drafts":
+    "Text you have typed but not saved is kept by your browser for that tab, and normally goes when you close it",
+  "privacy.browser.thirdParty": "The app's pages do not load scripts, fonts or images from other sites",
+  "privacy.delete.heading": "Deleting",
+  "privacy.delete.note":
+    "You can delete your own notes during the Collect step. After it, they cannot be deleted one by one",
+  "privacy.delete.board": "The facilitator can delete the whole board and everything in it",
+  "privacy.delete.member": "There is no way yet to remove just your own name or votes from a board",
+  "privacy.delete.automatic": "Boards are not deleted automatically",
+  "privacy.delete.limits":
+    "Deleting a board does not reach copies anyone already made, text left in an open tab, the restorable history the database provider keeps for a limited time, or any logs the hosting provider keeps",
 
   "join.documentTitle": "Join a board",
   "join.heading": "Join {title}",

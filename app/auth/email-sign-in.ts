@@ -97,6 +97,8 @@ async function tooSoon(db: Database, provider: string, email: string, now: numbe
 }
 
 async function store(db: Database, provider: string, email: string, entry: Omit<Entry, "email">) {
+  // Expired credentials are useless; drop them whenever a new one is stored.
+  await db.exec(sql`DELETE FROM email_auth_entries WHERE expires_at <= ${entry.created_at}`);
   await db.exec(sql`INSERT INTO email_auth_entries (provider, email, secret, return_to, attempts, created_at, expires_at)
     VALUES (${provider}, ${email}, ${entry.secret}, ${entry.return_to}, ${entry.attempts}, ${entry.created_at}, ${entry.expires_at})
     ON CONFLICT (provider, email) DO UPDATE SET secret = excluded.secret, return_to = excluded.return_to,

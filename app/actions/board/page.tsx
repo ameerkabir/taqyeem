@@ -77,6 +77,11 @@ export function BoardPage(
               {t("passcode.settings.link")}
             </a>
           )}
+          {handle.props.isOrganiser && (
+            <a href={routes.deleteBoard.index.href({ boardId: handle.props.board.id })}>
+              {t("delete.link")}
+            </a>
+          )}
 
           {handle.props.isOrganiser && (
             <OrganiserControls

@@ -163,6 +163,20 @@ export function runBoardModelsContract(name: string, make: MakeModels) {
       assert.ok(!JSON.stringify(await models.getBoard(board.id)).includes("again"));
     });
 
+    it("deletes a board only for its organiser", async () => {
+      let { models, board, organiser } = await start(make);
+      let other = await models.createBoard({ ...input, title: "Other" });
+      let joined = await models.joinBoard(board.id, "Pat");
+      assert.ok(joined?.ok);
+      assert.equal(await models.deleteBoard(board.id, joined.member.id), false);
+      assert.equal(await models.deleteBoard(board.id, other.organiser.id), false);
+      assert.ok(await models.getBoard(board.id));
+      assert.equal(await models.deleteBoard(board.id, organiser.id), true);
+      assert.equal(await models.getBoard(board.id), null);
+      assert.deepEqual(await models.listMembers(board.id), []);
+      assert.ok(await models.getBoard(other.board.id));
+    });
+
     it("reports a missing board", async () => {
       let { models } = await start(make);
       assert.equal(await models.joinBoard(crypto.randomUUID(), "Pat"), null);

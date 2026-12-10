@@ -22,6 +22,10 @@ export function boardHeading(v: WorkspaceView) {
               <a href={routes.passcodeSettings.index.href({ boardId: data.board.id })}>
                 {t("passcode.settings.link")}
               </a>
+              {" · "}
+              <a href={routes.deleteBoard.index.href({ boardId: data.board.id })}>
+                {t("delete.link")}
+              </a>
             </>
           )}
         </p>

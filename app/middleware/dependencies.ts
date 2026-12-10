@@ -13,6 +13,8 @@ export interface BoardEvents {
   changed(boardId: string, revision: number): Promise<void>;
   /** The passcode changed: close sockets opened under an older version. */
   accessChanged(boardId: string, version: number): Promise<void>;
+  /** The board is gone: close its sockets and erase what its room stored. */
+  deleted(boardId: string): Promise<void>;
 }
 
 export interface PasscodeService {
@@ -73,6 +75,7 @@ export const boardEventsContext = createContextKey<BoardEvents>();
 const silentBoardEvents: BoardEvents = {
   async changed() {},
   async accessChanged() {},
+  async deleted() {},
 };
 
 const localPasscodes = createLocalPasscodes();
