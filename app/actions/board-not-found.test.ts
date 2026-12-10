@@ -33,8 +33,8 @@ describe("board not found page", () => {
     assert.ok(html.includes(`href="${routes.home.href()}"`));
   });
 
-  it("is in Arabic and right-to-left by default", async () => {
-    let html = await (await request(missing())).text();
+  it("is in Arabic and right-to-left when the browser asks for Arabic", async () => {
+    let html = await (await request(missing(), { headers: { "Accept-Language": "ar" } })).text();
     assert.match(html, /<html[^>]*\blang="ar"/);
     assert.match(html, /<html[^>]*\bdir="rtl"/);
     assert.ok(html.includes("اللوحة غير موجودة"));

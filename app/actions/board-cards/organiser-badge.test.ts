@@ -82,7 +82,7 @@ describe("organiser badge on notes", () => {
   it("is shown in Arabic", async () => {
     let w = await boardWithTwoNotes();
     await w.note(w.organiser, "ملاحظة المنظم", false);
-    let html = await (await w.call(`${w.path}/cards?section=${w.categoryId}`, { cookie: w.participant })).text();
+    let html = await (await w.call(`${w.path}/cards?section=${w.categoryId}`, { cookie: w.participant, headers: { "Accept-Language": "ar" } })).text();
     assert.ok(html.includes(">المنظم<"));
   });
 

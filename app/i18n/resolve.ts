@@ -29,7 +29,7 @@ export function negotiateLocale(header: string | null | undefined): Locale | nul
       continue;
     }
     if (tag === "*") {
-      return LOCALES.find((locale) => !excluded.has(locale)) ?? null;
+      return [DEFAULT_LOCALE, ...LOCALES].find((locale) => !excluded.has(locale)) ?? null;
     }
     let base = tag.split("-")[0];
     if (isLocale(base) && !excluded.has(base)) {

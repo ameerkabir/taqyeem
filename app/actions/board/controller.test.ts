@@ -62,7 +62,9 @@ async function respond(
   let router = createRouter({ middleware: [loadLocale(), loadAppDependencies({ db: await testDatabase(), config: { appEnv: "test" }, waitUntil() {} }), render(), loadSession("test-only-session-secret", await testDatabase()), loadBoardAccess("test-only-session-secret"), provideModels] });
   router.map(routes.board, controller);
   router.map(routes.boardCards, boardCardsController);
-  return router.fetch(`http://localhost/boards/demo?section=${encodeURIComponent(section)}`);
+  return router.fetch(`http://localhost/boards/demo?section=${encodeURIComponent(section)}`, {
+    headers: { "Accept-Language": "ar" },
+  });
 }
 
 async function page(

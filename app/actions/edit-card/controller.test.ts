@@ -69,7 +69,7 @@ async function setup(overrides: Partial<BoardModels> = {}) {
         new URL(routes.editCard.index.href({ boardId: "demo", cardId }), "http://localhost"),
         {
           method,
-          headers: { Accept: enhanced ? "application/json" : "text/html" },
+          headers: { Accept: enhanced ? "application/json" : "text/html", "Accept-Language": "ar" },
           ...(method === "POST" ? { body: data } : {}),
         },
       );

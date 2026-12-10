@@ -217,10 +217,10 @@ describe("join form", () => {
     assert.equal((await db.findMany(members)).length, 1);
   });
 
-  it("shows the taken-name message in Arabic by default", async () => {
+  it("shows the taken-name message in Arabic when asked", async () => {
     let db = await testDatabase();
     let { path } = await createBoard(db);
-    let html = await (await call(db, `${path}/join`, { method: "POST", fields: { displayName: "Sam" } })).text();
+    let html = await (await call(db, `${path}/join`, { method: "POST", headers: { "Accept-Language": "ar" }, fields: { displayName: "Sam" } })).text();
     assert.ok(html.includes("هذا الاسم مستخدم بالفعل"));
   });
 
@@ -274,7 +274,7 @@ describe("joining a closed board", () => {
     let db = await testDatabase();
     let { path, organiserCookie } = await createBoard(db);
     await closeBoard(db, path, organiserCookie);
-    let html = await (await call(db, `${path}/join`)).text();
+    let html = await (await call(db, `${path}/join`, { headers: { "Accept-Language": "ar" } })).text();
     assert.match(html, /<html[^>]*\blang="ar"/);
     assert.match(html, /<html[^>]*\bdir="rtl"/);
     assert.ok(html.includes("هذه اللوحة مغلقة. يمكنك الانضمام وقراءة ملاحظاتها"));
