@@ -1046,7 +1046,8 @@
   }
   .board-heading p {
     font-size: 12px;
-    margin: 6px 0 0;
+    /* Room below for the member avatars. */
+    margin: 6px 0 12px;
   }
   .invitation {
     min-width: 0;
