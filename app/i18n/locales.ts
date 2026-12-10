@@ -2,7 +2,8 @@
 export const LOCALES = ["ar", "en"] as const;
 export type Locale = (typeof LOCALES)[number];
 
-export const DEFAULT_LOCALE: Locale = "ar";
+// The app is for a global audience; Arabic is offered to those who ask for it.
+export const DEFAULT_LOCALE: Locale = "en";
 export const LOCALE_COOKIE_NAME = "taqyeem_lang";
 
 // Endonyms are fixed on purpose: they never depend on the active locale.

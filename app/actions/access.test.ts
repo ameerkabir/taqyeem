@@ -34,7 +34,8 @@ async function world() {
   };
 
   async function request(caller: Caller, path: string, init: { method?: string; json?: boolean; fields?: Record<string, string> } = {}) {
-    let headers = new Headers();
+    // The fixtures expect Arabic messages.
+    let headers = new Headers({ "Accept-Language": "ar" });
     if (cookies[caller]) {
       headers.set("Cookie", cookies[caller]!);
     }

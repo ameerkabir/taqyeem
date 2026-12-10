@@ -40,7 +40,7 @@ function buildI18n(locale: Locale, url: URL): I18n {
 
 /**
  * Locale for code that may run without loadLocale() (tiny test routers, error paths).
- * Falls back to Accept-Language, then Arabic; the cookie is only read by loadLocale().
+ * Falls back to Accept-Language, then English; the cookie is only read by loadLocale().
  */
 export function getI18n(
   context: Pick<RequestContext, "request" | "get">,

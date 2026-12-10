@@ -89,9 +89,9 @@ describe("new board action", () => {
     assert.equal((await db.findMany(boards)).length, 0);
   });
 
-  it("shows the message in Arabic by default", async () => {
+  it("shows the message in Arabic when asked", async () => {
     let db = await testDatabase();
-    let response = await submit(failing(db, { create: [categories] }), valid);
+    let response = await submit(failing(db, { create: [categories] }), valid, { "Accept-Language": "ar" });
     assert.equal(response.status, 500);
     assert.ok((await response.text()).includes("لم يتم إنشاء اللوحة"));
     assert.equal((await db.findMany(boards)).length, 0);

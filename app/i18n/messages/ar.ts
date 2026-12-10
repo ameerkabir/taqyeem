@@ -296,6 +296,13 @@ export const ar = {
     "يوجد موضوع جامع بهذا الاسم. اختر اسمًا آخر أو أضف الملاحظات المحددة إلى ذلك الموضوع.",
   "guided.error.locked":
     "هذا الإجراء غير متاح في المرحلة الحالية. مسودتك محفوظة.",
+  "guided.error.recorded": "لموضوع هذه الملاحظة نتيجة أو قرار أو إجراءات مسجلة، لذا لا يمكن إخفاؤها الآن.",
+  "guided.hide": "إخفاء",
+  "guided.unhide": "إظهار",
+  "guided.hiddenNotes": "ملاحظات مخفية ({count})",
+  "guided.hiddenNotesHint": "لا يراها إلا أنت وكاتب كل ملاحظة. وهي مستبعدة من المواضيع والتصويت وسجل الاجتماع.",
+  "guided.yourHiddenNotes": "ملاحظاتك المخفية",
+  "guided.hiddenByFacilitator": "أخفاها الميسّر. لا يراها غيرك وغير الميسّر.",
   "guided.error.budget":
     "استخدمت جميع أصواتك. أزل اختيارًا لتختار موضوعًا آخر.",
   "guided.refresh": "تحديث الجلسة",
@@ -308,6 +315,9 @@ export const ar = {
   "guided.facilitator": "الميسّر",
   "guided.participant": "مشارك",
   "guided.joined": "عدد المنضمين: {count}",
+  "guided.connection.connected": "متصل",
+  "guided.connection.reconnecting": "جارٍ إعادة الاتصال…",
+  "guided.connection.offline": "غير متصل",
   "guided.invite": "رابط الدعوة",
   "guided.copyInvite": "نسخ رابط الدعوة",
   "guided.inviteCopied": "تم نسخ الرابط",
@@ -573,4 +583,7 @@ export const ar = {
   "avatar.letter-ya": "حرف الياء",
   "guided.memberList": "من انضم",
   "guided.moreMembers": "و{count} آخرون",
+  "preview.description": "ملاحظات صريحة من فريقك، ثم قرارات وإجراءات، بالعربية أو الإنجليزية.",
+  "preview.joinTitle": "انضم إلى {title} على قول رايك",
+  "preview.joinDescription": "أنت مدعو لمشاركة رأيك. أضف ملاحظاتك، باسمك أو بدونه.",
 } as const satisfies CatalogueShape;

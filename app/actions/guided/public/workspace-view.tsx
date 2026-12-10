@@ -1,3 +1,4 @@
+import { moderatedStages } from "../../../models/guided/stages.ts";
 // Works out, for one render, everything the stage sections need.
 import { routes } from "../../../routes.ts";
 import type { Proposal } from "../../../models/guided/session.ts";
@@ -147,6 +148,7 @@ export function buildWorkspaceView(
     pending: ui.pending,
     error: ui.error,
     status: ui.status,
+    connection: ui.connection,
     needsJoin: ui.needsJoin,
     rootId,
     locale,
@@ -192,6 +194,12 @@ export function buildWorkspaceView(
         locale={locale}
         readOnly={readOnly}
         canMove={canMoveNotes(context)}
+        canHide={
+          facilitator &&
+          !readOnly &&
+          !archived &&
+          moderatedStages.includes(state.stage)
+        }
         pending={ui.pending}
         dragging={drag.draggedId() === card.id}
         card={card}

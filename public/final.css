@@ -197,6 +197,40 @@
   .board-heading p {
     color: var(--color-text-muted);
   }
+  /* Live connection (#17): quiet, with the word carrying the meaning. */
+  .board-heading .connection {
+    align-items: center;
+    gap: 6px;
+    margin-inline-start: 4px;
+  }
+  .connection-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #1f9d6a;
+  }
+  .connection[data-connection="reconnecting"] .connection-dot {
+    background: #d99a00;
+  }
+  .connection[data-connection="offline"] .connection-dot {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--color-text-muted);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .connection[data-connection="reconnecting"] .connection-dot {
+      animation: connection-pulse 1.6s ease-in-out infinite;
+    }
+  }
+  @keyframes connection-pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+  @media print {
+    .board-heading .connection {
+      display: none !important;
+    }
+  }
   .invitation {
     max-width: 380px;
     min-width: 180px;
@@ -2291,8 +2325,52 @@
   .note-move select {
     min-height: 44px;
   }
+  /* Hiding notes (#21). */
+  .feedback-card form:has(.note-hide) {
+    display: flex;
+    justify-content: flex-start;
+    margin-top: 4px;
+  }
+  .feedback-card .note-hide {
+    width: auto;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .hidden-notes {
+    margin-block: 28px;
+    padding-block-start: 18px;
+    border-block-start: 1px dashed
+      color-mix(in srgb, var(--color-border) 55%, transparent);
+  }
+  .hidden-notes > summary {
+    font-weight: 600;
+    padding-block: 12px;
+    cursor: pointer;
+  }
+  .hidden-note {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  .hidden-note .feedback-card {
+    opacity: 0.75;
+    border-style: dashed;
+  }
+  .hidden-note button {
+    min-height: 44px;
+    justify-self: start;
+  }
   @media print {
     .note-move,
+    .note-hide,
+    .hidden-notes,
     .note-move-hint {
       display: none !important;
     }

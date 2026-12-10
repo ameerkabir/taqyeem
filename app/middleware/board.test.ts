@@ -122,7 +122,7 @@ describe("board access middleware", () => {
     });
     let response = await router.fetch("http://localhost/protected");
     assert.equal(response.status, 404);
-    assert.equal(await response.text(), "اللوحة غير موجودة");
+    assert.equal(await response.text(), "Board not found");
   });
 
   it("rejects missing identity before listing members", async () => {
@@ -136,7 +136,7 @@ describe("board access middleware", () => {
     assert.equal(response.status, 403);
     assert.equal(
       ((await response.json()) as { error: string }).error,
-      "يرجى الانضمام إلى اللوحة",
+      "Please join the board",
     );
   });
 
@@ -144,7 +144,7 @@ describe("board access middleware", () => {
     let router = await setup({ getViewerMemberId: async () => "unknown" });
     let response = await router.fetch("http://localhost/protected");
     assert.equal(response.status, 403);
-    assert.equal(await response.text(), "العضو غير موجود في هذه اللوحة");
+    assert.equal(await response.text(), "You are not a member of this board");
   });
 
   it("rejects matching member IDs belonging to another board", async () => {

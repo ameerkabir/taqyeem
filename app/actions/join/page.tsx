@@ -36,6 +36,11 @@ interface JoinPageProps {
   closed?: boolean;
   /** A category of this board to return to after joining (already validated by the caller). */
   section?: string;
+  /**
+   * Name the board in a shared link's preview. Only for a board without a passcode: a
+   * protected board's title is never shown to someone who has not entered it.
+   */
+  nameInPreview?: boolean;
 }
 
 export function JoinPage(handle: Handle<JoinPageProps>) {
@@ -60,6 +65,12 @@ export function JoinPage(handle: Handle<JoinPageProps>) {
           title: t("join.documentTitle"),
           suffix: t("app.name"),
         })}
+        preview={{
+          title: handle.props.nameInPreview
+            ? t("preview.joinTitle", { title: isolate(boardTitle) })
+            : t("app.name"),
+          description: t("preview.joinDescription"),
+        }}
       >
         <main mix={pageStyle}>
           <section mix={panelStyle} aria-labelledby="join-title">

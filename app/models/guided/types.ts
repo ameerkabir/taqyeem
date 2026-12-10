@@ -52,6 +52,12 @@ export interface SharedSession {
   };
   themes: Theme[];
   /**
+   * Note ids the facilitator hid (#21). A hidden note is left out of `SessionView.cards`, so
+   * it is in no topic, ballot, discussion or meeting record; only the facilitator and its
+   * author see it, in `hiddenCards`. Missing on sessions from before hiding existed.
+   */
+  hidden?: string[];
+  /**
    * The facilitator reopened note-taking in Group or Discuss. Any stage change
    * clears it. Notes added in Discuss are attached to a topic (`attach-note`).
    */
@@ -95,7 +101,10 @@ export interface SessionView {
   revision: number;
   state: SharedSession;
   board: Board;
+  /** The notes in play: every note except hidden ones. */
   cards: Card[];
+  /** Notes the facilitator hid (see `SharedSession.hidden`). */
+  hiddenCards?: Card[];
   categories: Category[];
   members: Member[];
   history?: { version: number; closedAt: string }[];

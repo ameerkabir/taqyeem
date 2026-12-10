@@ -31,6 +31,7 @@ import {
   stageHeading,
   stageRail,
 } from "./stages/header.tsx";
+import { hiddenNotes } from "./stages/hidden-notes.tsx";
 import { noteDialog } from "./stages/note-dialog.tsx";
 import type { WorkspaceView } from "./stages/types.ts";
 import { voteStage } from "./stages/vote-stage.tsx";
@@ -168,6 +169,7 @@ function sections(view: WorkspaceView) {
         {stage === "vote" && voteStage(view)}
         {stage === "discuss" && discussStage(view)}
         {(stage === "actions" || stage === "summary") && actionsStage(view)}
+        {hiddenNotes(view)}
         {captureEditors(view)}
       </>
     ),
