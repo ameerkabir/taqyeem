@@ -6,6 +6,7 @@ import { requireBoardMember } from "../../middleware/board-member.ts";
 import { requireBoardOrganiser } from "../../middleware/board-organiser.ts";
 import { boardNotFound } from "../board-not-found.tsx";
 import { DeleteBoardPage } from "./page.tsx";
+import { noStore } from "../../http/cache.ts";
 
 // Only the facilitator, only after ticking the confirmation, with or without JavaScript.
 export default createController(routes.deleteBoard, {
@@ -22,7 +23,7 @@ export default createController(routes.deleteBoard, {
           boardId={context.board.id}
           boardTitle={context.board.title}
         />,
-        { headers: { "Cache-Control": "private, no-store" } },
+        { headers: noStore },
       );
     },
 

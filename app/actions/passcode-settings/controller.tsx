@@ -8,6 +8,7 @@ import { MIN_PASSCODE_LENGTH, MAX_PASSCODE_LENGTH } from "../../data/limits.ts";
 import { normalizePasscode, passcodeLengthError } from "../../models/passcodes/hash.ts";
 import { boardNotFound } from "../board-not-found.tsx";
 import { PasscodeSettingsPage } from "./page.tsx";
+import { noStore } from "../../http/cache.ts";
 
 // The facilitator sets, changes or removes the passcode.
 export default createController(routes.passcodeSettings, {
@@ -28,7 +29,7 @@ export default createController(routes.passcodeSettings, {
           protected={!!current?.hash}
           saved={saved === "set" || saved === "removed" ? saved : undefined}
         />,
-        { headers: { "Cache-Control": "private, no-store" } },
+        { headers: noStore },
       );
     },
 

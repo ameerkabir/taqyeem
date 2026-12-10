@@ -18,8 +18,7 @@ import type { AppContext } from "../../router.ts";
 import { routes } from "../../routes.ts";
 import { boardMemberSessionKey, sessionMemberIds } from "../../sessions.ts";
 
-export const noStore = { "Cache-Control": "no-store" };
-
+export 
 /** The address a code was sent to, and where to go after, between the two steps. */
 const PENDING_KEY = "signIn:pending";
 

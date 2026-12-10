@@ -5,7 +5,7 @@ import { isolate } from "../../i18n/translator.ts";
 import type { I18n } from "../../middleware/locale.ts";
 import { routes } from "../../routes.ts";
 import { PanelPage } from "../../ui/panel-page.tsx";
-import { errorStyle, fieldStyle, formStyle, hintStyle, inputStyle, submitStyle } from "../new-board/styles.ts";
+import { errorStyle, fieldStyle, formStyle, hintStyle, inputStyle, submitStyle } from "../../ui/panel-styles.ts";
 
 /** The sign-in pages, which lead back home. */
 function SignInPanel(handle: Handle<{ i18n: I18n; title: string; children?: any }>) {

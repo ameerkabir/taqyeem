@@ -14,7 +14,7 @@ import {
   secondaryLinkStyle,
   stateStyle,
 } from "./board-not-found.styles.ts";
-import { pageStyle, panelStyle } from "./new-board/styles.ts";
+import { pageStyle, panelStyle } from "../ui/panel-styles.ts";
 
 export function BoardNotFoundPage(handle: Handle<{ i18n: I18n }>) {
   return () => {

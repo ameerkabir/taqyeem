@@ -1,7 +1,8 @@
 // The other way in: the link from the email.
 import { createController } from "remix/router";
 import { routes } from "../../routes.ts";
-import { finishSignIn, noStore, providers } from "./flow.ts";
+import { noStore } from "../../http/cache.ts";
+import { finishSignIn, providers } from "./flow.ts";
 import { ConfirmPage } from "./pages.tsx";
 
 export const signInLinkController = createController(routes.signInLink, {

@@ -8,7 +8,8 @@ import { boardsForMembers, linkMembers, type BoardListing } from "../../models/a
 import { routes } from "../../routes.ts";
 import { sessionMemberIds } from "../../sessions.ts";
 import { PanelPage } from "../../ui/panel-page.tsx";
-import { hintStyle } from "../new-board/styles.ts";
+import { hintStyle } from "../../ui/panel-styles.ts";
+import { noStore } from "../../http/cache.ts";
 
 export const myBoardsAction = createAction(routes.myBoards, {
   middleware: [loadAccount],
@@ -22,7 +23,7 @@ export const myBoardsAction = createAction(routes.myBoards, {
     let boards = await boardsForMembers(context.db, memberIds);
     return context.render(
       <MyBoardsPage i18n={context.i18n} boards={boards} email={account.ok ? account.identity.email : undefined} />,
-      { headers: { "Cache-Control": "no-store" } },
+      { headers: noStore },
     );
   },
 });

@@ -8,6 +8,7 @@ import { normalizePasscode } from "../../models/passcodes/hash.ts";
 import { attemptLimits } from "../../models/passcodes/attempts.ts";
 import { boardNotFound } from "../board-not-found.tsx";
 import { PasscodePage } from "./page.tsx";
+import { noStore } from "../../http/cache.ts";
 
 // Where entry leads: the join form, which sends existing members straight to the board.
 function onward(boardId: string, section: unknown) {
@@ -32,7 +33,7 @@ export default createController(routes.passcode, {
       }
       return context.render(
         <PasscodePage i18n={context.i18n} boardId={board.id} section={section} />,
-        { headers: { "Cache-Control": "no-store" } },
+        { headers: noStore },
       );
     },
 
@@ -68,7 +69,7 @@ export default createController(routes.passcode, {
           {
             status: limited ? 429 : 403,
             headers: {
-              "Cache-Control": "no-store",
+              ...noStore,
               ...(limited
                 ? { "Retry-After": String(attemptLimits.addressWindowMs / 1000) }
                 : {}),

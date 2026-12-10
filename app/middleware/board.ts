@@ -11,6 +11,7 @@ import { boardAccessContext } from "./board-access.ts";
 import { ACCESS_REASON_HEADER, PASSCODE_REQUIRED_REASON } from "../data/access.ts";
 import { routes } from "../routes.ts";
 import { redirect } from "remix/response/redirect";
+import { noStore } from "../http/cache.ts";
 
 export const boardContext = createContextKey<Board>();
 
@@ -59,7 +60,7 @@ function passcodeRequired(
   let message = getI18n(context).t("passcode.required");
   let headers = {
     [ACCESS_REASON_HEADER]: PASSCODE_REQUIRED_REASON,
-    "Cache-Control": "no-store",
+    ...noStore,
   };
   return wantsJson
     ? Response.json({ error: message }, { status: 403, headers })

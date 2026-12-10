@@ -16,6 +16,7 @@ import { resolveOwner } from "../../models/guided/owner.ts";
 import { checkCommandForm, readCommandForm } from "./command-form.ts";
 import { viewerPayload } from "./payload.ts";
 import { CommandRetryPage } from "./retry-page.tsx";
+import { noStore } from "../../http/cache.ts";
 
 const middleware = [
   loadBoard({ onError: boardNotFound }),
@@ -33,7 +34,7 @@ export const stateController = createAction(routes.sessionState, {
     if (context.request.headers.get("If-None-Match") === tag) {
       return new Response(null, {
         status: 304,
-        headers: { "Cache-Control": "private, no-store", ETag: tag },
+        headers: { ...noStore, ETag: tag },
       });
     }
     let view = await readSession(context.db, context.board.id);
@@ -42,7 +43,7 @@ export const stateController = createAction(routes.sessionState, {
     }
     return Response.json(viewerPayload(view, context.member.id), {
       headers: {
-        "Cache-Control": "private, no-store",
+        ...noStore,
         ETag: `"guided:${view.board.id}:${context.member.id}:${view.revision}"`,
       },
     });
@@ -133,7 +134,7 @@ export const commandController = createAction(routes.sessionCommand, {
     if (context.request.headers.get("Accept")?.includes("application/json")) {
       // commandSession returns the committed view; reading it again would only repeat work.
       return Response.json(viewerPayload(view!, context.member.id), {
-        headers: { "Cache-Control": "private, no-store" },
+        headers: noStore,
       });
     }
     const destination = routes.board.href({ boardId: context.board.id });

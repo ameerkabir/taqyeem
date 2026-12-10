@@ -16,7 +16,7 @@ import {
   panelStyle,
   submitStyle,
   titleStyle,
-} from "../new-board/styles.ts";
+} from "../../ui/panel-styles.ts";
 
 interface JoinPageProps {
   i18n: I18n;
