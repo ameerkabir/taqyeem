@@ -34,6 +34,7 @@ import newBoardController from "./actions/new-board/controller.tsx";
 import joinController from "./actions/join/controller.tsx";
 import {
   myBoardsAction,
+  signInCodeController,
   signInController,
   signInLinkController,
   signOutAction,
@@ -87,6 +88,7 @@ export function createAppRouter(options: AppRouterOptions) {
   router.map(routes.setAppearance, appearanceController);
   router.map(routes.myBoards, myBoardsAction);
   router.map(routes.signIn, signInController);
+  router.map(routes.signInCode, signInCodeController);
   router.map(routes.signInLink, signInLinkController);
   router.map(routes.signOut, signOutAction);
 

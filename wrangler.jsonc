@@ -30,7 +30,12 @@
       "database_id": "055d1ac3-ba67-45ee-8810-1c805a92e8a6",
     },
   ],
+  // Sign-in emails (spike). The sending domain must be onboarded to Cloudflare Email Service.
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["sign-in@qulrayak.com"] }],
   "vars": {
     "APP_ENV": "production",
+    // Links in sign-in emails are built from this, never from the request's Host.
+    "APP_URL": "https://qulrayak.com",
+    "EMAIL_FROM": "sign-in@qulrayak.com",
   },
 }

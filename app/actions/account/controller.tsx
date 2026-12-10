@@ -1,28 +1,33 @@
-// Magic-link sign-in (spike), built from remix/auth's credentials primitives:
-// the emailed token is the credential, verifyCredentials() checks it and
-// completeAuth() rotates the session before the account is written into it.
-import { completeAuth, createCredentialsAuthProvider, verifyCredentials } from "remix/auth";
+// Email sign-in (spike). Codes and links come from app/auth/email-sign-in.ts, shaped after
+// remix/auth's proposed email providers (remix-run/remix#11964). Once those ship, the routes
+// keep their shape: verify, then completeAuth() rotates the session before the account
+// is written into it, and auth() with a session scheme reads it back.
+import { completeAuth } from "remix/auth";
 import { auth, createSessionAuthScheme } from "remix/middleware/auth";
 import { createAction, createController } from "remix/router";
+import type { AppContext } from "../../router.ts";
 import { redirect } from "remix/response/redirect";
 import type { Session } from "remix/session";
 import { routes } from "../../routes.ts";
-import { databaseContext } from "../../middleware/dependencies.ts";
+import { databaseContext, type EmailSignIn } from "../../middleware/dependencies.ts";
 import { boardMemberSessionKey } from "../../sessions.ts";
+import { safeReturnTo } from "../../i18n/return-to.ts";
+import { createEmailCodeProvider, createMagicLinkProvider } from "../../auth/email-sign-in.ts";
 import {
   accountMemberships,
   boardsForMembers,
-  consumeSignInLink,
-  createSignInLink,
   findAccount,
+  findOrCreateAccount,
   linkMembers,
-  normalizeEmail,
   type Account,
-} from "../../models/accounts/sign-in.ts";
-import { ConfirmPage, MyBoardsPage, SignInPage } from "./pages.tsx";
+} from "../../models/accounts/accounts.ts";
+import type { Database } from "remix/data-table";
+import { CodePage, ConfirmPage, MyBoardsPage, SignInPage } from "./pages.tsx";
 
-/** Where the account id lives in the session; read back by the auth() scheme in router.ts. */
+/** Where the account id lives in the session; read back by loadAccount below. */
 export const AUTH_SESSION_KEY = "auth";
+/** The address a code was sent to, and where to go after, between the two steps. */
+const PENDING_KEY = "signIn:pending";
 
 const noStore = { "Cache-Control": "no-store" };
 const memberPrefix = boardMemberSessionKey("");
@@ -34,16 +39,12 @@ function sessionMemberIds(session: Session): string[] {
     .map(([, value]) => value as string);
 }
 
-const emailLink = createCredentialsAuthProvider<string, Account | null, "email-link">({
-  name: "email-link",
-  async parse(context) {
-    let token = (await context.request.formData()).get("token");
-    return typeof token === "string" ? token : "";
-  },
-  verify(token, context) {
-    return consumeSignInLink(context.get(databaseContext)!, token);
-  },
-});
+function providers(db: Database, config: EmailSignIn) {
+  return {
+    link: createMagicLinkProvider({ db, verifyUrl: new URL(routes.signInLink.index.href(), config.appUrl).href }),
+    code: createEmailCodeProvider({ db, secret: config.codeSecret }),
+  };
+}
 
 /** Reads the signed-in account back from the session on the routes that use it. */
 const loadAccount = auth({
@@ -56,41 +57,133 @@ const loadAccount = auth({
   ],
 });
 
+/** Both methods end here. */
+async function finishSignIn(context: AppContext, email: string, returnTo: string | null) {
+  let { db } = context;
+  let account = await findOrCreateAccount(db, email);
+  // Boards joined on this browser join the account, then the account's boards join this browser.
+  await linkMembers(db, account.id, sessionMemberIds(context.session));
+  let session = completeAuth(context);
+  session.unset(PENDING_KEY);
+  session.set(AUTH_SESSION_KEY, { accountId: account.id });
+  for (let { boardId, memberId } of await accountMemberships(db, account.id)) {
+    if (!session.get(boardMemberSessionKey(boardId))) {
+      session.set(boardMemberSessionKey(boardId), memberId);
+    }
+  }
+  let target = returnTo ? safeReturnTo(returnTo, context.url.origin) : routes.myBoards.href();
+  return redirect(target === "/" ? routes.myBoards.href() : target, 303);
+}
+
 export const signInController = createController(routes.signIn, {
   actions: {
     index(context) {
-      return context.render(<SignInPage i18n={context.i18n} />, { headers: noStore });
+      let returnTo = context.url.searchParams.get("returnTo") ?? undefined;
+      return context.render(<SignInPage i18n={context.i18n} returnTo={returnTo} />, { headers: noStore });
     },
 
     async action(context) {
       let { t } = context.i18n;
-      let raw = (await context.request.formData()).get("email");
-      let email = normalizeEmail(raw);
-      let page = (props: { error?: string; sentTo?: string }, status = 200) =>
+      let data = await context.request.formData();
+      let raw = data.get("email");
+      let returnTo = data.get("returnTo");
+      let page = (error: string, status: number, headers: Record<string, string> = {}) =>
         context.render(
-          <SignInPage i18n={context.i18n} email={typeof raw === "string" ? raw : ""} {...props} />,
-          { status, headers: noStore },
+          <SignInPage
+            i18n={context.i18n}
+            email={typeof raw === "string" ? raw : ""}
+            returnTo={typeof returnTo === "string" ? returnTo : undefined}
+            error={error}
+          />,
+          { status, headers: { ...noStore, ...headers } },
         );
-      if (!context.signInMail) {
-        return page({ error: t("account.unavailable") }, 503);
+      if (!context.emailSignIn) {
+        return page(t("account.unavailable"), 503);
       }
-      if (!email) {
-        return page({ error: t("account.invalidEmail") }, 400);
+      let { link, code } = providers(context.db, context.emailSignIn);
+      let preparedLink = await link.prepare(raw, typeof returnTo === "string" ? safeReturnTo(returnTo, context.url.origin) : null);
+      let preparedCode = preparedLink.ok ? await code.prepare(raw) : preparedLink;
+      for (let prepared of [preparedLink, preparedCode]) {
+        if (!prepared.ok) {
+          return prepared.error === "invalid_email"
+            ? page(t("account.invalidEmail"), 400)
+            : page(t("account.resendWait", { seconds: context.i18n.formatNumber(prepared.retryAfter ?? 60) }), 429, {
+                "Retry-After": String(prepared.retryAfter ?? 60),
+              });
+        }
       }
-      let token = await createSignInLink(context.db, email);
-      if (!token) {
-        return page({ error: t("account.limited") }, 429);
+      if (!preparedLink.ok || !preparedCode.ok) {
+        throw new Error("unreachable");
       }
-      let link = new URL(routes.signInLink.index.href(), context.url.origin);
-      link.searchParams.set("token", token);
-      await context.signInMail.send({ to: email, link: link.href, locale: context.i18n.locale });
-      return page({ sentTo: email });
+      try {
+        await context.emailSignIn.mail.send({
+          to: preparedLink.email,
+          link: preparedLink.url,
+          code: preparedCode.code,
+          locale: context.i18n.locale,
+        });
+      } catch (error) {
+        console.error("sign-in email failed", error);
+        return page(t("account.sendFailed"), 502);
+      }
+      // Only now do these replace any earlier link and code for the address.
+      await preparedLink.commit();
+      await preparedCode.commit();
+      context.session.set(PENDING_KEY, {
+        email: preparedLink.email,
+        returnTo: typeof returnTo === "string" ? returnTo : null,
+      });
+      return redirect(routes.signInCode.index.href(), 303);
+    },
+  },
+});
+
+function pending(session: Session) {
+  return session.get(PENDING_KEY) as { email: string; returnTo: string | null } | undefined;
+}
+
+export const signInCodeController = createController(routes.signInCode, {
+  actions: {
+    index(context) {
+      let sent = pending(context.session);
+      if (!sent) {
+        return redirect(routes.signIn.index.href(), 303);
+      }
+      return context.render(<CodePage i18n={context.i18n} email={sent.email} />, { headers: noStore });
+    },
+
+    async action(context) {
+      let sent = pending(context.session);
+      if (!sent || !context.emailSignIn) {
+        return redirect(routes.signIn.index.href(), 303);
+      }
+      let { t } = context.i18n;
+      let result = await providers(context.db, context.emailSignIn).code.verify(
+        sent.email,
+        (await context.request.formData()).get("code"),
+      );
+      if (result.ok) {
+        return finishSignIn(context, result.email, sent.returnTo);
+      }
+      let message = {
+        invalid_code: t("account.code.invalid"),
+        expired_code: t("account.code.expired"),
+        too_many_attempts: t("account.code.tooMany"),
+      }[result.error];
+      return context.render(
+        <CodePage i18n={context.i18n} email={sent.email} error={message} restart={result.error !== "invalid_code"} />,
+        { status: 400, headers: noStore },
+      );
     },
   },
 });
 
 export const signInLinkController = createController(routes.signInLink, {
   actions: {
+    /**
+     * Opening the link only shows a button. Mail scanners open links to check them, and
+     * would otherwise use the link up before the person does.
+     */
     index(context) {
       let token = context.url.searchParams.get("token") ?? undefined;
       return context.render(<ConfirmPage i18n={context.i18n} token={token} />, {
@@ -99,20 +192,14 @@ export const signInLinkController = createController(routes.signInLink, {
     },
 
     async action(context) {
-      let account = await verifyCredentials(emailLink, context);
-      if (!account) {
+      let token = (await context.request.formData()).get("token");
+      let result = context.emailSignIn
+        ? await providers(context.db, context.emailSignIn).link.verify(token)
+        : ({ ok: false, error: "invalid_token" } as const);
+      if (!result.ok) {
         return context.render(<ConfirmPage i18n={context.i18n} />, { status: 400, headers: noStore });
       }
-      // Boards joined on this browser join the account, then the account's boards join this browser.
-      await linkMembers(context.db, account.id, sessionMemberIds(context.session));
-      let session = completeAuth(context);
-      session.set(AUTH_SESSION_KEY, { accountId: account.id });
-      for (let { boardId, memberId } of await accountMemberships(context.db, account.id)) {
-        if (!session.get(boardMemberSessionKey(boardId))) {
-          session.set(boardMemberSessionKey(boardId), memberId);
-        }
-      }
-      return redirect(routes.myBoards.href(), 303);
+      return finishSignIn(context, result.email, result.returnTo);
     },
   },
 });
@@ -129,15 +216,15 @@ export const signOutAction = createAction(routes.signOut, {
 export const myBoardsAction = createAction(routes.myBoards, {
   middleware: [loadAccount],
   async handler(context) {
-    let auth = context.auth;
+    let account = context.auth;
     let memberIds = sessionMemberIds(context.session);
-    if (auth.ok) {
+    if (account.ok) {
       // Boards joined since signing in are added on the next visit here.
-      await linkMembers(context.db, auth.identity.id, memberIds);
+      await linkMembers(context.db, account.identity.id, memberIds);
     }
     let boards = await boardsForMembers(context.db, memberIds);
     return context.render(
-      <MyBoardsPage i18n={context.i18n} boards={boards} email={auth.ok ? auth.identity.email : undefined} />,
+      <MyBoardsPage i18n={context.i18n} boards={boards} email={account.ok ? account.identity.email : undefined} />,
       { headers: noStore },
     );
   },

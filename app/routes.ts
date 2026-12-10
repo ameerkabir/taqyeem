@@ -7,6 +7,7 @@ export const routes = route({
   newBoard: form("/boards/new"),
   myBoards: get("/boards"),
   signIn: form("/sign-in"),
+  signInCode: form("/sign-in/code"),
   signInLink: form("/sign-in/link"),
   signOut: post("/sign-out"),
   joinBoard: form("/boards/:boardId/join"),

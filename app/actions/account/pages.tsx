@@ -2,7 +2,7 @@ import type { Handle } from "remix/component";
 import { isolate } from "../../i18n/translator.ts";
 import type { I18n } from "../../middleware/locale.ts";
 import { routes } from "../../routes.ts";
-import type { BoardListing } from "../../models/accounts/sign-in.ts";
+import type { BoardListing } from "../../models/accounts/accounts.ts";
 import { Document } from "../document.tsx";
 import {
   errorStyle,
@@ -36,20 +36,13 @@ function Shell(handle: Handle<{ i18n: I18n; title: string; children?: any }>) {
   };
 }
 
-/** Asks for an email address, or says a link was sent. */
+/** Asks for an email address. */
 export function SignInPage(
-  handle: Handle<{ i18n: I18n; sentTo?: string; email?: string; error?: string }>,
+  handle: Handle<{ i18n: I18n; email?: string; returnTo?: string; error?: string }>,
 ) {
   return () => {
-    let { i18n, sentTo, email, error } = handle.props;
+    let { i18n, email, returnTo, error } = handle.props;
     let { t } = i18n;
-    if (sentTo) {
-      return (
-        <Shell i18n={i18n} title={t("account.sent.title")}>
-          <p mix={hintStyle}>{t("account.sent.body", { email: isolate(sentTo) })}</p>
-        </Shell>
-      );
-    }
     return (
       <Shell i18n={i18n} title={t("account.signIn.title")}>
         <p id="sign-in-hint" mix={hintStyle}>
@@ -71,6 +64,7 @@ export function SignInPage(
               mix={inputStyle}
             />
           </label>
+          {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
           {error && (
             <p id="sign-in-error" role="alert" mix={errorStyle}>
               {error}
@@ -80,6 +74,60 @@ export function SignInPage(
             {t("account.send")}
           </button>
         </form>
+      </Shell>
+    );
+  };
+}
+
+/**
+ * After the email went out. The code is the sure way on phones: a link tapped in a mail
+ * app often opens in that app's own browser, which would be signed in instead of this one.
+ */
+export function CodePage(
+  handle: Handle<{ i18n: I18n; email: string; error?: string; restart?: boolean }>,
+) {
+  return () => {
+    let { i18n, email, error, restart } = handle.props;
+    let { t } = i18n;
+    return (
+      <Shell i18n={i18n} title={t("account.code.title")}>
+        <p id="code-hint" mix={hintStyle}>
+          {t("account.code.intro", { email: isolate(email) })}
+        </p>
+        {!restart && (
+          <form method="post" action={routes.signInCode.action.href()} mix={formStyle}>
+            <label mix={fieldStyle}>
+              <span>{t("account.code.label")}</span>
+              <input
+                type="text"
+                name="code"
+                required
+                inputMode="numeric"
+                pattern="[0-9 ]{6,7}"
+                maxLength={7}
+                autoComplete="one-time-code"
+                dir="ltr"
+                aria-invalid={error ? "true" : undefined}
+                aria-describedby={error ? "code-hint code-error" : "code-hint"}
+                mix={inputStyle}
+              />
+            </label>
+            {error && (
+              <p id="code-error" role="alert" mix={errorStyle}>
+                {error}
+              </p>
+            )}
+            <button type="submit" mix={submitStyle}>
+              {t("account.code.submit")}
+            </button>
+          </form>
+        )}
+        {restart && error && (
+          <p role="alert" mix={errorStyle}>
+            {error}
+          </p>
+        )}
+        <a href={routes.signIn.index.href()}>{t("account.otherEmail")}</a>
       </Shell>
     );
   };
