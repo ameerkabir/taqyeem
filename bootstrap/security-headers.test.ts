@@ -14,6 +14,9 @@ const env = {
   BOARD_ROOM: {} as Cloudflare.Env["BOARD_ROOM"],
   CREATE_BOARD_LIMIT: countingLimiter(100).binding,
   JOIN_BOARD_LIMIT: countingLimiter(100).binding,
+  APP_URL: "http://localhost",
+  EMAIL_FROM: "sign-in@example.com",
+  EMAIL: { send: async () => ({ messageId: "test" }) } as unknown as SendEmail,
 };
 const ctx = { waitUntil() {} } as unknown as ExecutionContext;
 

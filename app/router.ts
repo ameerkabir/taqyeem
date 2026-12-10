@@ -33,6 +33,16 @@ import appearanceController from "./actions/appearance/controller.ts";
 import localeController from "./actions/locale/controller.ts";
 import newBoardController from "./actions/new-board/controller.tsx";
 import joinController from "./actions/join/controller.tsx";
+import { signInController } from "./actions/sign-in/controller.tsx";
+import { signInCodeController } from "./actions/sign-in/code-controller.tsx";
+import { signInLinkController } from "./actions/sign-in/link-controller.tsx";
+import { myBoardsAction } from "./actions/account/my-boards.tsx";
+import { signOutAction } from "./actions/account/sign-out.ts";
+import {
+  accountAction,
+  accountDeleteAction,
+  accountExportAction,
+} from "./actions/account/controller.tsx";
 
 // Static files under `public/` and compiled client scripts under `/assets/*` are served
 // directly by Vite in dev and by Cloudflare's Workers Assets in production (see
@@ -81,6 +91,14 @@ export function createAppRouter(options: AppRouterOptions) {
   router.map(routes.passcodeSettings, passcodeSettingsController);
   router.map(routes.setLocale, localeController);
   router.map(routes.setAppearance, appearanceController);
+  router.map(routes.myBoards, myBoardsAction);
+  router.map(routes.signIn, signInController);
+  router.map(routes.signInCode, signInCodeController);
+  router.map(routes.signInLink, signInLinkController);
+  router.map(routes.signOut, signOutAction);
+  router.map(routes.account, accountAction);
+  router.map(routes.accountExport, accountExportAction);
+  router.map(routes.accountDelete, accountDeleteAction);
 
   return router;
 }

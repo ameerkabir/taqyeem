@@ -20,6 +20,8 @@ out. Only the current secret signs (`sessionSecrets()` in `server.ts`).
 ## Consequences
 
 - If the old secret leaked, skip step 2: everyone is signed out at once, which is the point.
+- Emailed sign-in codes (0013) are checked against both secrets, like cookies, so codes
+  sent just before a rotation still work.
 - Passcode attempt counters are keyed with the current secret, so a rotation resets them.
   The limits still apply from that moment.
 - The previous secret is not in `wrangler.jsonc`'s required secrets and not in the

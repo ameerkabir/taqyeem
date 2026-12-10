@@ -7,6 +7,14 @@ export function boardMemberSessionKey(boardId: string) {
   return `board-member:${boardId}`;
 }
 
+/** The member ids this browser holds, one per board. */
+export function sessionMemberIds(session: { data: [Record<string, unknown>, unknown] }): string[] {
+  let prefix = boardMemberSessionKey("");
+  return Object.entries(session.data[0])
+    .filter(([key, value]) => key.startsWith(prefix) && typeof value === "string")
+    .map(([, value]) => value as string);
+}
+
 export function loadSession(secret: string | string[], db: Database) {
   const secrets = Array.isArray(secret) ? secret : [secret];
   if (!secrets.length || secrets.some((value) => !value)) {

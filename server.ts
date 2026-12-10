@@ -8,6 +8,29 @@ import { connectLive } from "./bootstrap/live.ts";
 import { createRateLimits } from "./bootstrap/rate-limits.ts";
 import { createBoardPasscodes } from "./bootstrap/board-passcodes.ts";
 import { withSecurityHeaders } from "./bootstrap/security-headers.ts";
+import { createCloudflareSignInMail, logSignInMail, type EmailBinding } from "./bootstrap/sign-in-mail.ts";
+import type { EmailSignIn } from "./app/middleware/dependencies.ts";
+
+type SignInEnv = Pick<Cloudflare.Env, "SESSION_SECRET"> &
+  Partial<Pick<Cloudflare.Env, "APP_ENV" | "APP_URL" | "EMAIL_FROM">> &
+  RotationEnv & { EMAIL?: EmailBinding };
+
+/**
+ * Email sign-in needs the site's address and a sender. Without the binding, development
+ * logs the code and link; production turns sign-in off instead.
+ */
+export function emailSignInFrom(env: SignInEnv): EmailSignIn | null {
+  if (!env.APP_URL) {
+    return null;
+  }
+  let mail =
+    env.EMAIL && env.EMAIL_FROM
+      ? createCloudflareSignInMail(env.EMAIL, env.EMAIL_FROM)
+      : env.APP_ENV === "production"
+        ? null
+        : logSignInMail;
+  return mail ? { appUrl: env.APP_URL, codeSecrets: sessionSecrets(env), mail } : null;
+}
 
 /**
  * An optional secret, set only while rotating SESSION_SECRET (docs/decisions/0012-secret-rotation.md).
@@ -21,7 +44,9 @@ interface RotationEnv {
  * The keys that sign and verify cookies: the current secret signs, and the previous one,
  * while set, is still accepted so a rotation signs nobody out.
  */
-export function sessionSecrets(env: Pick<Cloudflare.Env, "SESSION_SECRET"> & RotationEnv) {
+export function sessionSecrets(
+  env: Pick<Cloudflare.Env, "SESSION_SECRET"> & RotationEnv,
+): [string, ...string[]] {
   if (!env.SESSION_SECRET) {
     throw new Error("SESSION_SECRET is required");
   }
@@ -37,6 +62,7 @@ export function createRequestOptions(
     Cloudflare.Env,
     "APP_ENV" | "SESSION_SECRET" | "CREATE_BOARD_LIMIT" | "JOIN_BOARD_LIMIT"
   > &
+    Partial<Pick<Cloudflare.Env, "APP_URL" | "EMAIL_FROM" | "EMAIL">> &
     RotationEnv,
   ctx: Pick<ExecutionContext, "waitUntil">,
   db: Database,
@@ -45,6 +71,7 @@ export function createRequestOptions(
     db,
     sessionSecret: sessionSecrets(env),
     config: { appEnv: env.APP_ENV },
+    emailSignIn: emailSignInFrom(env),
     waitUntil: ctx.waitUntil.bind(ctx),
     rateLimits: createRateLimits({
       createBoard: env.CREATE_BOARD_LIMIT,

@@ -40,6 +40,14 @@ export function PrivacyPage(handle: Handle<{ i18n: I18n }>) {
               <li>{t("privacy.who.operator")}</li>
             </ul>
 
+            <h2 mix={headingStyle}>{t("privacy.account.heading")}</h2>
+            <ul>
+              <li>{t("privacy.account.email")}</li>
+              <li>{t("privacy.account.codes")}</li>
+              <li>{t("privacy.account.sender")}</li>
+              <li>{t("privacy.account.rights")}</li>
+            </ul>
+
             <h2 mix={headingStyle}>{t("privacy.browser.heading")}</h2>
             <ul>
               <li>{t("privacy.browser.session")}</li>

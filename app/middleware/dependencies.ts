@@ -47,6 +47,29 @@ const unlimited: RateLimits = {
   },
 };
 
+/** The sign-in email: one message with a link and a code, in the reader's language. */
+export interface SignInMessage {
+  to: string;
+  link: string;
+  code: string;
+  locale: string;
+}
+
+export interface SignInMail {
+  send(message: SignInMessage): Promise<void>;
+}
+
+/** Email sign-in is off unless the Worker supplies all of this. */
+export interface EmailSignIn {
+  /** The site's own address, e.g. https://qulrayak.com; links are built from it, never from Host. */
+  appUrl: string;
+  /** Key the stored code digests: the first signs, any verifies (as with session secrets). */
+  codeSecrets: readonly [string, ...string[]];
+  mail: SignInMail;
+}
+
+export const emailSignInContext = createContextKey<EmailSignIn | null>();
+
 export const boardEventsContext = createContextKey<BoardEvents>();
 
 const silentBoardEvents: BoardEvents = {
@@ -66,6 +89,7 @@ export interface AppDependencies {
   rateLimits?: RateLimits;
   /** The Worker supplies the board's Durable Object; the default keeps limits in memory. */
   passcodes?: PasscodeService;
+  emailSignIn?: EmailSignIn | null;
 }
 
 export const databaseContext = createContextKey<Database>();
@@ -79,6 +103,7 @@ export function loadAppDependencies({
   boardEvents = silentBoardEvents,
   rateLimits = unlimited,
   passcodes = localPasscodes,
+  emailSignIn = null,
 }: AppDependencies): Middleware<
   [
     { key: typeof databaseContext; value: Database; property: "db" },
@@ -99,6 +124,11 @@ export function loadAppDependencies({
       value: PasscodeService;
       property: "passcodes";
     },
+    {
+      key: typeof emailSignInContext;
+      value: EmailSignIn | null;
+      property: "emailSignIn";
+    },
   ]
 > {
   return (context, next) => {
@@ -108,6 +138,7 @@ export function loadAppDependencies({
     context.set(boardEventsContext, boardEvents, { property: "boardEvents" });
     context.set(rateLimitsContext, rateLimits, { property: "rateLimits" });
     context.set(passcodesContext, passcodes, { property: "passcodes" });
+    context.set(emailSignInContext, emailSignIn, { property: "emailSignIn" });
     return next();
   };
 }
