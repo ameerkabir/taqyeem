@@ -20,8 +20,6 @@ export const ar = {
   "newBoard.titlePlaceholder": "مثلًا: مراجعة السبرنت ١٥",
   "newBoard.nameLabel": "اسمك",
   "newBoard.nameHint": "ستصبح منظم اللوحة، وسيظهر هذا الاسم لفريقك",
-  "newBoard.categoriesHeading": "أقسام اللوحة",
-  "newBoard.categoriesHint": "ستبدأ لوحتك بهذه الأقسام الأربعة",
   "newBoard.submit": "إنشاء اللوحة",
   "newBoard.error.titleMax": "الحد الأقصى لاسم اللوحة {max} حرفًا",
   "newBoard.error.titleInvalid": "يرجى إدخال اسم صالح للوحة",

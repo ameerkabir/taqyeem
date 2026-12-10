@@ -36,22 +36,42 @@ export function emailSignInFrom(env: SignInEnv): EmailSignIn | null {
   return mail ? { appUrl: env.APP_URL, codeSecret: env.SESSION_SECRET, mail } : null;
 }
 
+/**
+ * An optional secret, set only while rotating SESSION_SECRET (docs/decisions/0012-secret-rotation.md).
+ * Not in wrangler.jsonc's required secrets, so it is not in the generated Env type.
+ */
+interface RotationEnv {
+  SESSION_SECRET_PREVIOUS?: string;
+}
+
+/**
+ * The keys that sign and verify cookies: the current secret signs, and the previous one,
+ * while set, is still accepted so a rotation signs nobody out.
+ */
+export function sessionSecrets(env: Pick<Cloudflare.Env, "SESSION_SECRET"> & RotationEnv) {
+  if (!env.SESSION_SECRET) {
+    throw new Error("SESSION_SECRET is required");
+  }
+  let previous = env.SESSION_SECRET_PREVIOUS?.trim();
+  return previous && previous !== env.SESSION_SECRET
+    ? [env.SESSION_SECRET, previous]
+    : [env.SESSION_SECRET];
+}
+
 // Runtime values are narrowed here before entering the application.
 export function createRequestOptions(
   env: Pick<
     Cloudflare.Env,
     "APP_ENV" | "SESSION_SECRET" | "CREATE_BOARD_LIMIT" | "JOIN_BOARD_LIMIT"
   > &
-    Partial<Pick<Cloudflare.Env, "APP_URL" | "EMAIL_FROM" | "EMAIL">>,
+    Partial<Pick<Cloudflare.Env, "APP_URL" | "EMAIL_FROM" | "EMAIL">> &
+    RotationEnv,
   ctx: Pick<ExecutionContext, "waitUntil">,
   db: Database,
 ): AppRouterOptions {
-  if (!env.SESSION_SECRET) {
-    throw new Error("SESSION_SECRET is required");
-  }
   return {
     db,
-    sessionSecret: env.SESSION_SECRET,
+    sessionSecret: sessionSecrets(env),
     config: { appEnv: env.APP_ENV },
     emailSignIn: emailSignInFrom(env),
     waitUntil: ctx.waitUntil.bind(ctx),

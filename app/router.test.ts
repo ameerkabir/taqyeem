@@ -3,7 +3,7 @@ import * as assert from "remix/assert";
 import { describe, it } from "remix/test";
 import { createAppRouter, type AppContext } from "./router.ts";
 import { appConfigContext, waitUntilContext, databaseContext } from "./middleware/dependencies.ts";
-import { createRequestOptions } from "../server.ts";
+import { createRequestOptions, sessionSecrets } from "../server.ts";
 import { countingLimiter } from "./test/rate-limits.ts";
 import type { Database } from "remix/data-table";
 
@@ -113,5 +113,45 @@ describe("request dependency boundary", () => {
       method: "POST", headers: { Cookie: cookie, Origin: "https://other.example" },
       body: new URLSearchParams({ status: "closed" }),
     })).status, 403);
+  });
+});
+
+describe("rotating SESSION_SECRET", () => {
+  let limits = () => ({
+    CREATE_BOARD_LIMIT: countingLimiter(100).binding,
+    JOIN_BOARD_LIMIT: countingLimiter(100).binding,
+  });
+  let routerWith = (db: Database, env: { SESSION_SECRET: string; SESSION_SECRET_PREVIOUS?: string }) =>
+    createAppRouter(createRequestOptions({ APP_ENV: "test", ...limits(), ...env }, { waitUntil() {} }, db));
+
+  it("signs with the current secret and also accepts the previous one", () => {
+    assert.deepEqual(sessionSecrets({ SESSION_SECRET: "new" }), ["new"]);
+    assert.deepEqual(sessionSecrets({ SESSION_SECRET: "new", SESSION_SECRET_PREVIOUS: "old" }), ["new", "old"]);
+    // Blank or repeated previous values add nothing.
+    assert.deepEqual(sessionSecrets({ SESSION_SECRET: "new", SESSION_SECRET_PREVIOUS: "  " }), ["new"]);
+    assert.deepEqual(sessionSecrets({ SESSION_SECRET: "new", SESSION_SECRET_PREVIOUS: "new" }), ["new"]);
+    assert.throws(() => sessionSecrets({ SESSION_SECRET: "" }), /SESSION_SECRET is required/);
+  });
+
+  it("keeps members signed in while the old secret is kept as the previous one", async () => {
+    let db = await testDatabase();
+    let created = await routerWith(db, { SESSION_SECRET: "old-secret" }).fetch(
+      new Request("http://localhost/boards/new", {
+        method: "POST",
+        body: new URLSearchParams({ title: "Board", organiserDisplayName: "Sam" }),
+      }),
+    );
+    assert.equal(created.status, 303);
+    let board = created.headers.get("Location")!;
+    let cookie = created.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
+    let open = (env: { SESSION_SECRET: string; SESSION_SECRET_PREVIOUS?: string }) =>
+      routerWith(db, env).fetch(new Request(`http://localhost${board}`, { headers: { Cookie: cookie } }));
+
+    // Rotated, old secret still accepted: the organiser is still in.
+    assert.equal((await open({ SESSION_SECRET: "new-secret", SESSION_SECRET_PREVIOUS: "old-secret" })).status, 200);
+    // Old secret retired: the old cookie no longer counts, and they are sent to join.
+    let retired = await open({ SESSION_SECRET: "new-secret" });
+    assert.equal(retired.status, 303);
+    assert.match(retired.headers.get("Location") ?? "", /\/join/);
   });
 });

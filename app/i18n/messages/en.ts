@@ -20,8 +20,6 @@ export const en = {
   "newBoard.nameLabel": "Your name",
   "newBoard.nameHint":
     "You will be the board organiser, and your team will see this name",
-  "newBoard.categoriesHeading": "Board sections",
-  "newBoard.categoriesHint": "Your board starts with these four sections",
   "newBoard.submit": "Create board",
   "newBoard.error.titleMax": "The board name can be at most {max} characters",
   "newBoard.error.titleInvalid": "Please enter a valid board name",
