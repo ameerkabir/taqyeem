@@ -11,6 +11,11 @@ export interface DocumentProps {
   i18n: I18n;
   /** Only pages with nothing board-specific may be indexed. */
   indexable?: boolean;
+  /**
+   * What a shared link shows (WhatsApp, Slack…). Generic unless a page passes its own; never
+   * note content, member names, or anything from a board behind a passcode.
+   */
+  preview?: { title: string; description: string };
 }
 
 // Link previews need an absolute address.
@@ -25,6 +30,10 @@ export function Document(handle: Handle<DocumentProps>) {
   return () => {
     let { children, head, i18n } = handle.props;
     let title = handle.props.title ?? i18n.t("app.name");
+    let preview = handle.props.preview ?? {
+      title: i18n.t("app.name"),
+      description: i18n.t("preview.description"),
+    };
 
     return (
       <html lang={i18n.locale} dir={i18n.dir} data-theme={i18n.appearance}>
@@ -42,8 +51,16 @@ export function Document(handle: Handle<DocumentProps>) {
           <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
           <link rel="manifest" href="/manifest.webmanifest" />
           <meta name="theme-color" content="#0E5A45" />
+          <meta name="description" content={preview.description} />
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content={i18n.t("app.name")} />
+          <meta property="og:title" content={preview.title} />
+          <meta property="og:description" content={preview.description} />
           <meta property="og:image" content={SOCIAL_IMAGE_URL} />
+          <meta property="og:image:alt" content={i18n.t("app.name")} />
           <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={preview.title} />
+          <meta name="twitter:description" content={preview.description} />
           <meta name="twitter:image" content={SOCIAL_IMAGE_URL} />
           <title>{title}</title>
           {head}
