@@ -14,6 +14,7 @@ import { boardNotFound } from "../board-not-found.tsx";
 import { requireBoardMember } from "../../middleware/board-member.ts";
 import { resolveActiveSection } from "../../models/boards/section.ts";
 import { BoardPage } from "./page.tsx";
+import { noStore } from "../../http/cache.ts";
 
 export default createAction(routes.board, {
   // Only members see a board; everyone else is sent to the join form.
@@ -75,7 +76,7 @@ export default createAction(routes.board, {
             }}
           />
         </Document>,
-        { headers: { "Cache-Control": "private, no-store" } },
+        { headers: noStore },
       );
     }
     let section = context.url.searchParams.get("section");

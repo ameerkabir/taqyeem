@@ -85,3 +85,9 @@ export const errorStyle = css({
   paddingInlineStart: "var(--space-3)",
   borderInlineStart: "3px solid currentColor",
 });
+
+/** A heading for a part of a panel page, below its h1. */
+export const sectionHeadingStyle = css({
+  fontSize: "1.1rem",
+  margin: "1.5rem 0 0.25rem",
+});

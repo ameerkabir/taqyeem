@@ -94,7 +94,7 @@ export function withLocaleHeaders(
 
 /**
  * Resolves the locale once per request: valid preference cookie, then
- * Accept-Language, then Arabic. Runs before any middleware that can reject.
+ * Accept-Language, then English. Runs before any middleware that can reject.
  */
 export function loadLocale(): Middleware<{
   key: typeof i18nContext;

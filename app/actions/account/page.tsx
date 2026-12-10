@@ -3,9 +3,8 @@ import { isolate } from "../../i18n/translator.ts";
 import type { I18n } from "../../middleware/locale.ts";
 import { routes } from "../../routes.ts";
 import { PanelPage } from "../../ui/panel-page.tsx";
-import { errorStyle, hintStyle, submitStyle } from "../new-board/styles.ts";
+import { errorStyle, hintStyle, submitStyle, sectionHeadingStyle } from "../../ui/panel-styles.ts";
 
-const headingStyle = css({ fontSize: "1.1rem", margin: "1.5rem 0 0.25rem" });
 const checkStyle = css({ display: "flex", gap: "0.5rem", alignItems: "center", minHeight: "44px" });
 
 /** The account pages lead back to My boards. */
@@ -28,13 +27,13 @@ export function AccountPage(handle: Handle<{ i18n: I18n; email: string; error?: 
       <AccountPanel i18n={i18n} title={t("account.settings.title")}>
         <p mix={hintStyle}>{t("account.boards.signedInAs", { email: isolate(email) })}</p>
 
-        <h2 mix={headingStyle}>{t("account.export.heading")}</h2>
+        <h2 mix={sectionHeadingStyle}>{t("account.export.heading")}</h2>
         <p mix={hintStyle}>{t("account.export.body")}</p>
         <a href={routes.accountExport.href()} download>
           {t("account.export.link")}
         </a>
 
-        <h2 mix={headingStyle}>{t("account.delete.heading")}</h2>
+        <h2 mix={sectionHeadingStyle}>{t("account.delete.heading")}</h2>
         <p id="delete-account-hint" mix={hintStyle}>
           {t("account.delete.body")}
         </p>

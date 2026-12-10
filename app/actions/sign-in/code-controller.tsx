@@ -2,7 +2,8 @@
 import { createController } from "remix/router";
 import { redirect } from "remix/response/redirect";
 import { routes } from "../../routes.ts";
-import { finishSignIn, noStore, pendingSignIn, providers } from "./flow.ts";
+import { noStore } from "../../http/cache.ts";
+import { finishSignIn, pendingSignIn, providers } from "./flow.ts";
 import { CodePage } from "./pages.tsx";
 
 export const signInCodeController = createController(routes.signInCode, {

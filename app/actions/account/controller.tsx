@@ -5,8 +5,8 @@ import { AUTH_SESSION_KEY, loadAccount, requireAccount } from "../../middleware/
 import { sessionMemberIds } from "../../sessions.ts";
 import { deleteAccount, personalData } from "../../models/accounts/personal-data.ts";
 import { AccountDeletedPage, AccountPage } from "./page.tsx";
+import { noStore } from "../../http/cache.ts";
 
-const noStore = { "Cache-Control": "no-store" };
 
 export const accountAction = createAction(routes.account, {
   middleware: [loadAccount, requireAccount],

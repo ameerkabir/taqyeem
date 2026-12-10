@@ -17,7 +17,7 @@ import { Frame, type Handle } from "remix/component";
 import { Document } from "../document.tsx";
 import type { Board, Card, Category } from "../../data/board.ts";
 import { routes } from "../../routes.ts";
-import { OrganiserControls } from "./organiser-controles.tsx";
+import { OrganiserControls } from "./organiser-controls.tsx";
 import type { I18n } from "../../middleware/locale.ts";
 import { isolate } from "../../i18n/translator.ts";
 import { visuallyHiddenStyle } from "../../ui/visually-hidden.ts";
