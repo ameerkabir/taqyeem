@@ -71,12 +71,27 @@ sets `APP_URL` and `EMAIL_FROM`.
   still asks for its passcode on the new device.
 - `/boards`: My boards, signed in or not. `/sign-out` keeps this browser's boards.
 
+## Personal data (GDPR)
+
+- `/account` (signed in only) offers **Download my data** and **Delete my account**.
+- `/account/export` returns JSON: the account's email and creation time, and for every
+  membership held by this browser or linked to the account, the board's name, the role,
+  the display name and avatar, and the notes that member wrote (marked when posted
+  without a name). Other members' names and notes are not included. It works signed out
+  too, for this browser's boards.
+- Deleting the account unlinks its memberships, deletes pending codes and links for the
+  address, and deletes the account row. Other devices are signed out on their next
+  request, because the auth scheme no longer finds the account. Boards and their content
+  stay: they belong to the board, and the facilitator can delete the whole board (0011).
+- Expired codes and links are deleted whenever a new one is stored.
+- Still missing: removing just your own name, notes or votes from a board you do not run.
+  The privacy page says so.
+
 ## Before this ships
 
 - Production email: domain onboarding and a real send to Gmail and Outlook (spam folder?).
 - Link boards at create/join while signed in (now on the next My boards visit).
 - A per-address-and-IP limit through the existing rate limits.
 - Decide whether sign out on a shared computer should also forget this browser's boards.
-- Account deletion and export (GDPR); a cleanup of expired `email_auth_entries`.
 - Link My boards and Sign in from the header menu.
 - Swap to `remix/auth`'s providers when #11964 is released.

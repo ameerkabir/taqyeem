@@ -86,6 +86,17 @@ export const en = {
   "account.signOut": "Sign out",
   "account.mail.subject": "Your Qul Rayak sign-in code: {code}",
   "account.mail.body": "Your sign-in code is {code}. It works once, for 10 minutes.\n\nOr open this link to sign in on this device (it works once, for 15 minutes):\n{link}\n\nIf you didn't ask to sign in, you can ignore this email.",
+  "account.settings.title": "Account",
+  "account.export.heading": "Your data",
+  "account.export.body": "Download everything stored about you: your email, the boards you joined, the names you used there and the notes you wrote.",
+  "account.export.link": "Download my data (JSON)",
+  "account.delete.heading": "Delete account",
+  "account.delete.body": "This erases your email and signs you out on every device. Boards and what you wrote on them stay; a board's facilitator can delete the whole board.",
+  "account.delete.confirm": "I understand this can't be undone",
+  "account.delete.confirmRequired": "Tick the box to confirm.",
+  "account.delete.submit": "Delete my account",
+  "account.deleted.title": "Account deleted",
+  "account.deleted.body": "Your email and account are erased. Boards you joined on this device stay listed here until this browser's session ends.",
 
   "delete.link": "Delete board",
   "delete.heading": "Delete this board",
@@ -104,7 +115,7 @@ export const en = {
   "privacy.stored.board":
     "A board's name, its sections, notes, themes, votes, decisions and actions (including who suggested and who owns an action, and its due date), the record saved each time a meeting is closed, and which member did what, and when",
   "privacy.stored.names":
-    "The name you type when you create or join a board. The app asks for no email address and has no accounts",
+    "The name you type when you create or join a board. Boards need no email address or account",
   "privacy.stored.passcode":
     "For a board with a passcode, a hash of it, not the passcode itself",
   "privacy.stored.address":
@@ -117,6 +128,11 @@ export const en = {
     "A note posted without your name is not shown with your name to other members, including the facilitator. Other members do not see how you voted. The app still records both",
   "privacy.who.operator":
     "Whoever runs this service can read what is in its database, including who wrote a note posted without a name and how members voted. The service runs on Cloudflare",
+  "privacy.account.heading": "If you sign in",
+  "privacy.account.email": "Signing in is optional. If you do, your email address is stored to send you sign-in codes and links, and to bring your boards to your other devices",
+  "privacy.account.codes": "Sign-in codes and links are stored only in scrambled form, and are deleted once used or once a newer one is stored after they expire",
+  "privacy.account.sender": "Sign-in emails are sent through Cloudflare Email Service",
+  "privacy.account.rights": "On the Account page you can download everything stored about you, or delete your account. Deleting it erases your email; boards and what you wrote on them stay",
   "privacy.browser.heading": "In your browser",
   "privacy.browser.session":
     "A cookie holds a random id. Against that id the server keeps which boards you joined, and as which member, so you stay signed in. This lasts 30 days from the last time you created or joined a board; expired entries are removed later",

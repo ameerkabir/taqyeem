@@ -3,59 +3,35 @@
 // keep their shape: verify, then completeAuth() rotates the session before the account
 // is written into it, and auth() with a session scheme reads it back.
 import { completeAuth } from "remix/auth";
-import { auth, createSessionAuthScheme } from "remix/middleware/auth";
+import { AUTH_SESSION_KEY, loadAccount } from "../../middleware/account.ts";
 import { createAction, createController } from "remix/router";
 import type { AppContext } from "../../router.ts";
 import { redirect } from "remix/response/redirect";
 import type { Session } from "remix/session";
 import { routes } from "../../routes.ts";
-import { databaseContext, type EmailSignIn } from "../../middleware/dependencies.ts";
-import { boardMemberSessionKey } from "../../sessions.ts";
+import type { EmailSignIn } from "../../middleware/dependencies.ts";
+import { boardMemberSessionKey, sessionMemberIds } from "../../sessions.ts";
 import { safeReturnTo } from "../../i18n/return-to.ts";
 import { createEmailCodeProvider, createMagicLinkProvider } from "../../auth/email-sign-in.ts";
 import {
   accountMemberships,
   boardsForMembers,
-  findAccount,
   findOrCreateAccount,
   linkMembers,
-  type Account,
 } from "../../models/accounts/accounts.ts";
 import type { Database } from "remix/data-table";
 import { CodePage, ConfirmPage, MyBoardsPage, SignInPage } from "./pages.tsx";
 
-/** Where the account id lives in the session; read back by loadAccount below. */
-export const AUTH_SESSION_KEY = "auth";
 /** The address a code was sent to, and where to go after, between the two steps. */
 const PENDING_KEY = "signIn:pending";
 
 const noStore = { "Cache-Control": "no-store" };
-const memberPrefix = boardMemberSessionKey("");
-
-/** The member ids this browser holds, one per board. */
-function sessionMemberIds(session: Session): string[] {
-  return Object.entries(session.data[0])
-    .filter(([key, value]) => key.startsWith(memberPrefix) && typeof value === "string")
-    .map(([, value]) => value as string);
-}
-
 function providers(db: Database, config: EmailSignIn) {
   return {
     link: createMagicLinkProvider({ db, verifyUrl: new URL(routes.signInLink.index.href(), config.appUrl).href }),
     code: createEmailCodeProvider({ db, secret: config.codeSecret }),
   };
 }
-
-/** Reads the signed-in account back from the session on the routes that use it. */
-const loadAccount = auth({
-  schemes: [
-    createSessionAuthScheme<Account, { accountId: string }>({
-      read: (session) => (session.get(AUTH_SESSION_KEY) as { accountId: string } | undefined) ?? null,
-      verify: (value, context) => findAccount(context.get(databaseContext)!, value.accountId),
-      invalidate: (session) => session.unset(AUTH_SESSION_KEY),
-    }),
-  ],
-});
 
 /** Both methods end here. */
 async function finishSignIn(context: AppContext, email: string, returnTo: string | null) {

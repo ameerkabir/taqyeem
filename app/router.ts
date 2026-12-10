@@ -40,6 +40,11 @@ import {
   signInLinkController,
   signOutAction,
 } from "./actions/account/controller.tsx";
+import {
+  accountAction,
+  accountDeleteAction,
+  accountExportAction,
+} from "./actions/account-settings/controller.tsx";
 
 // Static files under `public/` and compiled client scripts under `/assets/*` are served
 // directly by Vite in dev and by Cloudflare's Workers Assets in production (see
@@ -93,6 +98,9 @@ export function createAppRouter(options: AppRouterOptions) {
   router.map(routes.signInCode, signInCodeController);
   router.map(routes.signInLink, signInLinkController);
   router.map(routes.signOut, signOutAction);
+  router.map(routes.account, accountAction);
+  router.map(routes.accountExport, accountExportAction);
+  router.map(routes.accountDelete, accountDeleteAction);
 
   return router;
 }
