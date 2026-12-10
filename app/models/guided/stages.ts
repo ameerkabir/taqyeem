@@ -14,5 +14,14 @@ export function reviewStage(current: Stage, requested?: string): Stage {
     : current;
 }
 
-/** Stages in which the facilitator may hide or show notes (#21). Records are final after Discuss. */
-export const moderatedStages: readonly Stage[] = ["collect", "group", "vote", "discuss"];
+const moderatedStages: readonly Stage[] = [
+  "collect",
+  "group",
+  "vote",
+  "discuss",
+];
+
+/** Whether the facilitator may hide or show notes at this stage (#21). Records are final after Discuss. */
+export function canModerateNotes(stage: Stage): boolean {
+  return moderatedStages.includes(stage);
+}

@@ -1,4 +1,4 @@
-import { moderatedStages } from "../../../../models/guided/stages.ts";
+import { canModerateNotes } from "../../../../models/guided/stages.ts";
 import { NoteCard } from "../cards.tsx";
 import type { WorkspaceView } from "./types.ts";
 
@@ -13,7 +13,7 @@ export function hiddenNotes(v: WorkspaceView) {
   if (v.record || hidden.length === 0) {
     return null;
   }
-  let canShow = v.canManage && moderatedStages.includes(data.state.stage);
+  let canShow = v.canManage && canModerateNotes(data.state.stage);
   return (
     <details class="hidden-notes" open={!v.facilitator}>
       <summary>
