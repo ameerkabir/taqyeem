@@ -17,8 +17,10 @@ describe("Accept-Language negotiation", () => {
     ["en;q=0, ar;q=0.1", "ar"],
     ["en;q=0, ar;q=0", null],
     ["ar;q=0, *", "en"],
-    ["fr, *;q=0.1", "ar"],
-    ["*", "ar"],
+    ["fr, *;q=0.1", "en"],
+    ["*", "en"],
+    ["en;q=0, *", "ar"],
+    ["ar-SD", "ar"],
     ["zh-Hans-CN, en;q=0.2", "en"],
     ["en;q=abc", null],
     ["", null],
@@ -49,8 +51,8 @@ describe("locale resolution", () => {
     }
   });
 
-  it("falls back to Arabic with no usable preference", () => {
-    assert.equal(resolveLocale({}), "ar");
-    assert.equal(resolveLocale({ acceptLanguage: "fr" }), "ar");
+  it("falls back to English with no usable preference", () => {
+    assert.equal(resolveLocale({}), "en");
+    assert.equal(resolveLocale({ acceptLanguage: "fr" }), "en");
   });
 });

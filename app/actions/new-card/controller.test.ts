@@ -49,7 +49,7 @@ async function setup(
       return router.fetch(
         new Request(new URL(routes.newCard.action.href({ boardId: "demo" }), "http://localhost"), {
           method: "POST",
-          headers: { Accept: enhanced ? "application/json" : "text/html" },
+          headers: { Accept: enhanced ? "application/json" : "text/html", "Accept-Language": "ar" },
           body: data,
         }),
       );

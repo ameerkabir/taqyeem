@@ -61,13 +61,26 @@ function html(text: string) {
 }
 
 describe("document language and direction", () => {
-  it("defaults to Arabic RTL", async () => {
-    let response = await get("/");
-    let page = html(await response.text());
-    assert.equal(page.lang, "ar");
-    assert.equal(page.dir, "rtl");
-    assert.equal(page.title, "قول رايك");
-    assert.equal(response.headers.get("Content-Language"), "ar");
+  it("defaults to English LTR, also for languages it does not offer", async () => {
+    for (let headers of [{}, { "Accept-Language": "fr-FR,de;q=0.8" }] as Record<string, string>[]) {
+      let response = await get("/", headers);
+      let page = html(await response.text());
+      assert.equal(page.lang, "en");
+      assert.equal(page.dir, "ltr");
+      assert.equal(page.title, "Qul Rayak");
+      assert.equal(response.headers.get("Content-Language"), "en");
+    }
+  });
+
+  it("renders Arabic RTL from Accept-Language, including regional variants", async () => {
+    for (let header of ["ar", "ar-SD", "fr;q=0.9, ar;q=0.5"]) {
+      let response = await get("/", { "Accept-Language": header });
+      let page = html(await response.text());
+      assert.equal(page.lang, "ar", header);
+      assert.equal(page.dir, "rtl", header);
+      assert.equal(page.title, "قول رايك", header);
+      assert.equal(response.headers.get("Content-Language"), "ar");
+    }
   });
 
   it("renders English LTR from Accept-Language, including regional variants", async () => {
@@ -88,7 +101,7 @@ describe("document language and direction", () => {
     assert.equal(english.lang, "en");
     let forged = html(await (await get("/", { "Accept-Language": "en", Cookie: "taqyeem_lang=fr" })).text());
     assert.equal(forged.lang, "en");
-    let garbage = html(await (await get("/", { Cookie: "taqyeem_lang=%%%" })).text());
+    let garbage = html(await (await get("/", { "Accept-Language": "ar", Cookie: "taqyeem_lang=%%%" })).text());
     assert.equal(garbage.lang, "ar");
   });
 
@@ -205,8 +218,8 @@ describe("HTTP caching and Vary", () => {
   it("applies Content-Language to JSON errors and redirects", async () => {
     let json = await post("/boards/demo/status", { status: "nope" }, { Accept: "application/json", Cookie: await localeCookie("en") });
     assert.equal(json.headers.get("Content-Language"), "en");
-    let redirect = await post("/locale", { locale: "en" });
-    assert.equal(redirect.headers.get("Content-Language"), "ar");
+    let redirect = await post("/locale", { locale: "ar" });
+    assert.equal(redirect.headers.get("Content-Language"), "en");
   });
 });
 
@@ -219,7 +232,7 @@ describe("localized errors", () => {
   it("localizes membership rejection as JSON in both languages", async () => {
     let boardPath = await newBoard();
     let voteUrl = `${boardPath}/cards/some-card/vote`;
-    let ar = await post(voteUrl, { voted: "true" }, { Accept: "application/json" });
+    let ar = await post(voteUrl, { voted: "true" }, { Accept: "application/json", "Accept-Language": "ar" });
     assert.equal(ar.status, 403);
     assert.deepEqual(await ar.json(), { error: "يرجى الانضمام إلى اللوحة" });
 
@@ -240,7 +253,7 @@ describe("localized errors", () => {
   });
 
   it("localizes missing boards and keeps status codes", async () => {
-    let ar = await get("/boards/missing");
+    let ar = await get("/boards/missing", { "Accept-Language": "ar" });
     let en = await get("/boards/missing", { "Accept-Language": "en" });
     assert.equal(ar.status, 404);
     assert.equal(en.status, 404);
@@ -255,7 +268,7 @@ describe("localized errors", () => {
 
   it("localizes validation errors and keeps the numeric limit", async () => {
     let tooLong = "x".repeat(121);
-    let ar = await post("/boards/new", { title: tooLong, organiserDisplayName: "Sam" });
+    let ar = await post("/boards/new", { title: tooLong, organiserDisplayName: "Sam" }, { "Accept-Language": "ar" });
     let en = await post("/boards/new", { title: tooLong, organiserDisplayName: "Sam" }, { "Accept-Language": "en" });
     assert.equal(ar.status, 400);
     assert.equal(en.status, 400);
@@ -285,7 +298,7 @@ describe("board creation and category templates", () => {
     assert.match(asArabic, /Ideas/);
     assert.doesNotMatch(asArabic, /ما سار بشكل جيد/);
 
-    let arabicBoard = await createdCategories({});
+    let arabicBoard = await createdCategories({ "Accept-Language": "ar" });
     let asEnglish = await (await get(arabicBoard.boardPath, { Cookie: `${arabicBoard.sessionCookie}; ${await localeCookie("en")}` })).text();
     assert.match(asEnglish, /ما سار بشكل جيد/);
     assert.doesNotMatch(asEnglish, /What went well/);
@@ -294,7 +307,7 @@ describe("board creation and category templates", () => {
   it("previews the templates in the active language", async () => {
     let en = await (await get("/boards/new", { "Accept-Language": "en" })).text();
     assert.match(en, /What went well/);
-    let ar = await (await get("/boards/new")).text();
+    let ar = await (await get("/boards/new", { "Accept-Language": "ar" })).text();
     assert.match(ar, /ما سار بشكل جيد/);
   });
 
@@ -353,7 +366,7 @@ describe("card forms in English", () => {
   });
 
   it("renders the Arabic counter with Arabic-Indic digits", async () => {
-    let text = await (await get("/boards/demo/new?category=good")).text();
+    let text = await (await get("/boards/demo/new?category=good", { "Accept-Language": "ar" })).text();
     assert.match(text, /٠ \/ ٥٠٠ حرف/);
   });
 

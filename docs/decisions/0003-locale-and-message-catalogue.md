@@ -18,7 +18,8 @@ original acceptance criteria and this expansion should be reviewed together.
    language (`en-GB`, `en-US` -> `en`; `ar-SA` -> `ar`). Priorities are honoured and
    `q=0` excludes a language. Matching is done in the app because the installed
    `AcceptLanguage#getPreferred` lets a wildcard override an exclusion.
-3. Otherwise Arabic.
+3. Otherwise English. The app is for a global audience; Arabic is for those who ask for it
+   (changed from Arabic on 2026-12-10). A wildcard (`*`) also picks English.
 
 The cookie is independent of `taqyeem_session`; it carries no identity and is never
 read by authorisation code. Board URLs have no locale prefix.

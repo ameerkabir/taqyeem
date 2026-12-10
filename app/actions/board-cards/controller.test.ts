@@ -37,7 +37,7 @@ async function setup(overrides: Partial<Board> = {}, missingBoard = false) {
       if (section !== undefined) {
         url.searchParams.set("section", section);
       }
-      return router.fetch(url);
+      return router.fetch(url, { headers: { "Accept-Language": "ar" } });
     },
   };
 }
