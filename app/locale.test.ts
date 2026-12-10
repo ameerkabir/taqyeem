@@ -291,11 +291,13 @@ describe("board creation and category templates", () => {
     assert.doesNotMatch(asEnglish, /What went well/);
   });
 
-  it("previews the templates in the active language", async () => {
+  it("leaves the sections to the board's setup step, not the create form", async () => {
     let en = await (await get("/boards/new", { "Accept-Language": "en" })).text();
-    assert.match(en, /What went well/);
-    let ar = await (await get("/boards/new")).text();
-    assert.match(ar, /ما سار بشكل جيد/);
+    assert.doesNotMatch(en, /What went well/);
+    let { boardPath, sessionCookie } = await createdCategories({ Cookie: await localeCookie("en") });
+    let setup = await (await get(boardPath, { Cookie: `${sessionCookie}; ${await localeCookie("en")}` })).text();
+    assert.match(setup, /category-setup/);
+    assert.match(setup, /What went well/);
   });
 
   it("leaves the demo board untouched in English", async () => {
