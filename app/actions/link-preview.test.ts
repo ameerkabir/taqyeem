@@ -19,7 +19,7 @@ async function app() {
     config: { appEnv: "test" },
     waitUntil() {},
     passcodes,
-    boardEvents: { async changed() {}, async accessChanged() {} },
+    boardEvents: { async changed() {}, async accessChanged() {}, async deleted() {} },
   });
   /** A browser that keeps its cookies; a preview bot is a fresh one. */
   function visitor(language = "en") {
