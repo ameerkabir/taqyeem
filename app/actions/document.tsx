@@ -83,6 +83,11 @@ export function Document(handle: Handle<DocumentProps>) {
               </svg>
             </button>
             <div id="site-menu" class="shell-preferences" popover="auto">
+              {/* Account opens sign-in first when signed out, so the header needs no session. */}
+              <nav class="site-nav" aria-label={i18n.t("shell.nav")}>
+                <a href={routes.myBoards.href()}>{i18n.t("account.boards.title")}</a>
+                <a href={routes.account.href()}>{i18n.t("account.settings.title")}</a>
+              </nav>
               <form
                 class="appearance"
                 method="post"

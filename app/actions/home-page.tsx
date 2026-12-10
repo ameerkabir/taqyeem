@@ -17,6 +17,8 @@ export function HomePage(handle: Handle<{ i18n: I18n; deleted?: boolean }>) {
               {t("home.create")}
             </a>
             <p>
+              <a href={routes.myBoards.href()}>{t("account.boards.title")}</a>
+              {" · "}
               <a href={routes.privacy.href()}>{t("privacy.link")}</a>
             </p>
           </section>
