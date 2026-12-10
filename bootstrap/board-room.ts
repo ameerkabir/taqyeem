@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { LIVE_VERSION_HEADER } from "../app/data/access.ts";
+import { HEARTBEAT_PING, HEARTBEAT_PONG, LIVE_VERSION_HEADER } from "../app/data/access.ts";
 import { createAttemptGuard } from "../app/models/passcodes/attempts.ts";
 import { hashPasscode } from "../app/models/passcodes/hash.ts";
 import { createSqlAttemptStore } from "./attempt-store.ts";
@@ -11,6 +11,12 @@ const MINIMUM_VERSION = "minimumPasscodeVersion";
 export class BoardRoom extends DurableObject {
   private attempts = createSqlAttemptStore(this.ctx.storage.sql);
   private check = createAttemptGuard(this.attempts);
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    // Answered by the runtime without waking the object, so heartbeats cost no wake-ups.
+    this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(HEARTBEAT_PING, HEARTBEAT_PONG));
+  }
 
   async fetch(request: Request): Promise<Response> {
     let version = Number(request.headers.get(LIVE_VERSION_HEADER) ?? 0);

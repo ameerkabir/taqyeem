@@ -197,6 +197,40 @@
   .board-heading p {
     color: var(--color-text-muted);
   }
+  /* Live connection (#17): quiet, with the word carrying the meaning. */
+  .board-heading .connection {
+    align-items: center;
+    gap: 6px;
+    margin-inline-start: 4px;
+  }
+  .connection-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #1f9d6a;
+  }
+  .connection[data-connection="reconnecting"] .connection-dot {
+    background: #d99a00;
+  }
+  .connection[data-connection="offline"] .connection-dot {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--color-text-muted);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .connection[data-connection="reconnecting"] .connection-dot {
+      animation: connection-pulse 1.6s ease-in-out infinite;
+    }
+  }
+  @keyframes connection-pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+  @media print {
+    .board-heading .connection {
+      display: none !important;
+    }
+  }
   .invitation {
     max-width: 380px;
     min-width: 180px;
