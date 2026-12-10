@@ -2291,8 +2291,52 @@
   .note-move select {
     min-height: 44px;
   }
+  /* Hiding notes (#21). */
+  .feedback-card form:has(.note-hide) {
+    display: flex;
+    justify-content: flex-start;
+    margin-top: 4px;
+  }
+  .feedback-card .note-hide {
+    width: auto;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .hidden-notes {
+    margin-block: 28px;
+    padding-block-start: 18px;
+    border-block-start: 1px dashed
+      color-mix(in srgb, var(--color-border) 55%, transparent);
+  }
+  .hidden-notes > summary {
+    font-weight: 600;
+    padding-block: 12px;
+    cursor: pointer;
+  }
+  .hidden-note {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  .hidden-note .feedback-card {
+    opacity: 0.75;
+    border-style: dashed;
+  }
+  .hidden-note button {
+    min-height: 44px;
+    justify-self: start;
+  }
   @media print {
     .note-move,
+    .note-hide,
+    .hidden-notes,
     .note-move-hint {
       display: none !important;
     }

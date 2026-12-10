@@ -1,6 +1,6 @@
 import * as assert from "remix/assert";
 import { describe, it } from "remix/test";
-import { categories } from "../../data/tables.ts";
+import { cards, categories } from "../../data/tables.ts";
 import { createAppRouter } from "../../router.ts";
 import { testDatabase } from "../../test/dependencies.ts";
 
@@ -53,7 +53,7 @@ async function boardWithTwoNotes() {
     });
     assert.equal(response.status, 303);
   }
-  return { call, path, categoryId: category.id, organiser, participant, note };
+  return { db, call, path, categoryId: category.id, organiser, participant, note };
 }
 
 describe("organiser badge on notes", () => {
@@ -84,5 +84,24 @@ describe("organiser badge on notes", () => {
     await w.note(w.organiser, "ملاحظة المنظم", false);
     let html = await (await w.call(`${w.path}/cards?section=${w.categoryId}`, { cookie: w.participant })).text();
     assert.ok(html.includes(">المنظم<"));
+  });
+
+  it("does not list a note the facilitator hid, to anyone", async () => {
+    let w = await boardWithTwoNotes();
+    await w.note(w.participant, "rude note", false);
+    await w.note(w.participant, "useful note", false);
+    let [rude] = await w.db.findMany(cards, { where: { body: "rude note" } });
+    let state = (await (await w.call(`${w.path}/session`, { cookie: w.organiser })).json()) as { revision: number };
+    let hidden = await w.call(`${w.path}/commands`, {
+      method: "POST",
+      cookie: w.organiser,
+      fields: { id: crypto.randomUUID(), revision: String(state.revision), kind: "hide-note", card: rude.id, value: "true" },
+    });
+    assert.equal(hidden.status, 303);
+    for (let cookie of [w.participant, w.organiser]) {
+      let html = await (await w.call(`${w.path}/cards?section=${w.categoryId}`, { cookie })).text();
+      assert.ok(html.includes("useful note"));
+      assert.ok(!html.includes("rude note"));
+    }
   });
 });

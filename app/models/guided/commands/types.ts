@@ -21,7 +21,8 @@ export interface CommandHandler {
   facilitatorOnly: boolean;
   /**
    * Database triggers also write other rows for it (cards, categories or meeting
-   * records), so the caller re-reads the session instead of trusting `state`.
+   * records), or it changes which cards the view splits into `cards` and
+   * `hiddenCards`, so the caller re-reads the session instead of trusting `state`.
    */
   changesEvidence?: boolean;
   /** Validates the command and applies it to `ctx.state`, throwing CommandError on refusal. */

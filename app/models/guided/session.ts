@@ -114,11 +114,14 @@ export async function readSession(
       sql`SELECT version,closed_at FROM guided_closures WHERE board_id=${boardId} ORDER BY version DESC`,
     ),
   ]);
+  let state: SharedSession = JSON.parse(String(row.data));
+  let hidden = new Set(state.hidden ?? []);
   return {
     board,
     revision: Number(row.revision),
-    state: JSON.parse(String(row.data)),
-    cards,
+    state,
+    cards: cards.filter((card) => !hidden.has(card.id)),
+    hiddenCards: cards.filter((card) => hidden.has(card.id)),
     categories,
     members,
     history: records.rows!.map((row) => ({

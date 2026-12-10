@@ -202,6 +202,13 @@ export const en = {
     "A theme with this name already exists. Use a different name or add the selected notes to that theme.",
   "guided.error.locked":
     "This command is unavailable at the current stage. Your draft is kept.",
+  "guided.error.recorded": "This note's topic already has an outcome, a decision or actions, so it cannot be hidden now.",
+  "guided.hide": "Hide",
+  "guided.unhide": "Show again",
+  "guided.hiddenNotes": "Hidden notes ({count})",
+  "guided.hiddenNotesHint": "Only you and each note's author can see these. They are left out of themes, voting and the meeting record.",
+  "guided.yourHiddenNotes": "Your hidden notes",
+  "guided.hiddenByFacilitator": "Hidden by the facilitator. Only you and the facilitator can see it.",
   "guided.error.budget":
     "All your votes are used. Remove a selection to choose another topic.",
   "guided.refresh": "Refresh session",
