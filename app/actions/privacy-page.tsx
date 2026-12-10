@@ -45,7 +45,10 @@ export function PrivacyPage(handle: Handle<{ i18n: I18n }>) {
               <li>{t("privacy.account.email")}</li>
               <li>{t("privacy.account.codes")}</li>
               <li>{t("privacy.account.sender")}</li>
-              <li>{t("privacy.account.rights")}</li>
+              <li>
+                {t("privacy.account.rights")}{" "}
+                <a href={routes.account.href()}>{t("account.settings.title")}</a>
+              </li>
             </ul>
 
             <h2 mix={headingStyle}>{t("privacy.browser.heading")}</h2>
