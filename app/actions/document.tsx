@@ -147,7 +147,8 @@ export function Document(handle: Handle<DocumentProps>) {
               <Logo />
             </a>
             {/* Phones get a ☰ button that opens the preferences as a popover: the browser
-                handles opening, Esc, tapping outside and aria-expanded, with no script. Wider
+                handles opening, Esc, tapping outside and aria-expanded. preferences.js also
+                closes it after a choice and on client navigation, which keeps it open. Wider
                 screens, and browsers without popovers, show the same controls inline
                 (final.css, "Site menu"), so they are never in the page twice. */}
             <button
