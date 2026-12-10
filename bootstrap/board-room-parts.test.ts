@@ -58,6 +58,9 @@ describe("board room adapters", () => {
           calls.push([name, ...args]);
           return "wrong";
         },
+        async boardDeleted() {
+          calls.push([name, "deleted"]);
+        },
         async accessChanged(version: number) {
           calls.push([name, version]);
         },
@@ -65,11 +68,12 @@ describe("board room adapters", () => {
     } as unknown as Parameters<typeof createBoardPasscodes>[0];
     await createBoardPasscodes(rooms, "k1").verify("board-1", "203.0.113.5", "guess", "hash");
     await createBoardEvents(rooms).accessChanged("board-1", 4);
+    await createBoardEvents(rooms).deleted("board-1");
     let fingerprint = await addressFingerprint("k1", "board-1", "203.0.113.5");
     assert.ok(!fingerprint.includes("203.0.113.5"));
     assert.notEqual(fingerprint, await addressFingerprint("k1", "board-2", "203.0.113.5"));
     // Without the secret the value cannot be reproduced.
     assert.notEqual(fingerprint, await addressFingerprint("k2", "board-1", "203.0.113.5"));
-    assert.deepEqual(calls, [["board-1", fingerprint, "guess", "hash"], ["board-1", 4]]);
+    assert.deepEqual(calls, [["board-1", fingerprint, "guess", "hash"], ["board-1", 4], ["board-1", "deleted"]]);
   });
 });

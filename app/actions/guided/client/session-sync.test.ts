@@ -96,4 +96,19 @@ describe("session refresh", () => {
     await refreshSession(f.context);
     assert.equal(f.context.state.needsJoin, true);
   });
+
+  it("leaves for the board address when the board no longer exists", async (t) => {
+    t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 404 }));
+    let visited: string[] = [];
+    Object.defineProperty(globalThis, "location", {
+      configurable: true,
+      value: { assign: (url: string) => visited.push(url) },
+    });
+    try {
+      await refreshSession(setup().context);
+    } finally {
+      Reflect.deleteProperty(globalThis, "location");
+    }
+    assert.deepEqual(visited, ["/boards/b1"]);
+  });
 });

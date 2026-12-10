@@ -172,6 +172,9 @@ export function NewBoardPage(handle: Handle<NewBoardPageProps>) {
                 {t("newBoard.submit")}
               </button>
             </form>
+            <p mix={hintStyle}>
+              <a href={routes.privacy.href()}>{t("privacy.link")}</a>
+            </p>
           </section>
         </main>
       </Document>

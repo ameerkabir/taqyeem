@@ -41,6 +41,9 @@ export interface BoardModels {
   setVotingOpen(boardId: string, votingOpen: boolean): Promise<Board | null>;
   setBoardStatus(boardId: string, status: BoardStatus): Promise<Board | null>;
 
+  /** Removes the board and everything in it; false unless the member is its organiser. */
+  deleteBoard(boardId: string, organiserId: string): Promise<boolean>;
+
   /** Kept out of `Board`, which is sent to browsers. */
   getPasscode(boardId: string): Promise<BoardPasscode | null>;
   /** Sets, replaces or (with null) removes the passcode hash; returns the new version. */

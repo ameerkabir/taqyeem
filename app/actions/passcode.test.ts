@@ -56,6 +56,7 @@ async function app() {
       passcodes,
       boardEvents: {
         async changed() {},
+        async deleted() {},
         async accessChanged(boardId, version) {
           revoked.push([boardId, version]);
         },
@@ -332,6 +333,7 @@ describe("a board with a passcode", () => {
         passcodes,
         boardEvents: {
           async changed() {},
+          async deleted() {},
           async accessChanged() {
             throw new Error("room unavailable");
           },
