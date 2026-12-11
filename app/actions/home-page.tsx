@@ -1,13 +1,51 @@
-import { Document } from "./document.tsx";
+import { unsafeHTML } from "remix/component";
+import { Document, SITE_URL, localizedUrl } from "./document.tsx";
 import { routes } from "../routes.ts";
 import type { Handle } from "remix/component";
 import type { I18n } from "../middleware/locale.ts";
+/**
+ * Structured data so search engines can show the app as a free web application. Built only
+ * from our own catalogue text; "<" is escaped so no string can close the script element.
+ */
+function structuredData(i18n: I18n): string {
+  let data = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: i18n.t("app.name"),
+    alternateName: ["Qul Rayak", "قول رايك"],
+    url: localizedUrl("/", i18n.locale),
+    description: i18n.t("home.metaDescription"),
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Any (web browser)",
+    inLanguage: ["ar", "en"],
+    image: `${SITE_URL}/og-image.png`,
+    isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  };
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
 export function HomePage(handle: Handle<{ i18n: I18n; deleted?: boolean }>) {
   return () => {
     let { i18n } = handle.props,
       { t } = i18n;
     return (
-      <Document i18n={i18n} indexable>
+      <Document
+        i18n={i18n}
+        indexable
+        title={t("home.metaTitle")}
+        preview={{
+          title: t("home.metaTitle"),
+          description: t("home.metaDescription"),
+        }}
+        head={
+          <script
+            type="application/ld+json"
+            data-rmx-key="structured-data"
+            innerHTML={unsafeHTML(structuredData(i18n))}
+          />
+        }
+      >
         <main class="home">
           <section class="home-copy">
             {handle.props.deleted && <p role="status">{t("delete.done")}</p>}

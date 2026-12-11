@@ -74,7 +74,7 @@ function meta(html: string, key: string) {
 describe("link previews", () => {
   it("describe the product, generically, on ordinary pages", async () => {
     let { visitor } = await app();
-    for (let path of ["/", "/boards/new"]) {
+    for (let path of ["/boards/new"]) {
       let html = await visitor().open(path);
       assert.equal(meta(html, "og:title"), "Qul Rayak");
       assert.equal(meta(html, "twitter:title"), "Qul Rayak");
@@ -82,8 +82,17 @@ describe("link previews", () => {
       assert.equal(meta(html, "og:site_name"), "Qul Rayak");
       assert.equal(meta(html, "og:image"), "https://qulrayak.com/og-image.png");
     }
-    let arabic = await visitor("ar").open("/");
+    let arabic = await visitor("ar").open("/boards/new");
     assert.equal(meta(arabic, "og:title"), "قول رايك");
+  });
+
+  it("say what the product is on the home page, for search results too", async () => {
+    let { visitor } = await app();
+    let html = await visitor().open("/");
+    assert.match(meta(html, "og:title") ?? "", /^Qul Rayak · Free retrospective tool/);
+    assert.match(meta(html, "description") ?? "", /free team retrospectives/);
+    let arabic = await visitor("ar").open("/");
+    assert.match(meta(arabic, "og:title") ?? "", /^قول رايك · /);
   });
 
   it("name an open board on its invitation, and nothing else about it", async () => {

@@ -1,0 +1,6 @@
+# Crawling is allowed so search engines can see the noindex header that every page except
+# the home page sends (bootstrap/security-headers.ts). Blocking boards here would hide it.
+User-agent: *
+Allow: /
+
+Sitemap: https://qulrayak.com/sitemap.xml

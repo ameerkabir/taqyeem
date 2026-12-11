@@ -34,8 +34,26 @@ export async function readLocaleCookie(header: string | null) {
   return isLocale(value) ? value : null;
 }
 
+/**
+ * `?lang=ar` or `?lang=en` gives each language its own address, so search engines (which send
+ * no cookie and usually no Arabic Accept-Language) can find and list the Arabic home page.
+ */
+export const LANG_PARAM = "lang";
+
+export function localeFromUrl(url: URL): Locale | null {
+  let value = url.searchParams.get(LANG_PARAM);
+  return isLocale(value) ? value : null;
+}
+
 function buildI18n(locale: Locale, url: URL): I18n {
-  return { ...createTranslator(locale), returnTo: url.pathname + url.search };
+  // Without `lang`, so the language switcher's choice is not overridden on the way back.
+  let params = new URLSearchParams(url.search);
+  params.delete(LANG_PARAM);
+  let query = params.toString();
+  return {
+    ...createTranslator(locale),
+    returnTo: url.pathname + (query ? `?${query}` : ""),
+  };
 }
 
 /**
@@ -93,8 +111,9 @@ export function withLocaleHeaders(
 }
 
 /**
- * Resolves the locale once per request: valid preference cookie, then
- * Accept-Language, then English. Runs before any middleware that can reject.
+ * Resolves the locale once per request: `?lang=`, then valid preference cookie, then
+ * Accept-Language, then English. Runs before any middleware that can reject. A `?lang=` that
+ * differs from the cookie is saved, so the rest of the visit stays in that language.
  */
 export function loadLocale(): Middleware<{
   key: typeof i18nContext;
@@ -103,8 +122,9 @@ export function loadLocale(): Middleware<{
 }> {
   return async (context, next) => {
     let cookie = await readLocaleCookie(context.request.headers.get("Cookie"));
+    let fromUrl = localeFromUrl(context.url);
     let locale = resolveLocale({
-      cookie,
+      cookie: fromUrl ?? cookie,
       acceptLanguage: context.request.headers.get("Accept-Language"),
     });
     let appearance = await appearanceCookie.parse(
@@ -121,6 +141,13 @@ export function loadLocale(): Middleware<{
       },
       { property: "i18n" },
     );
-    return withLocaleHeaders(await next(), locale);
+    let response = withLocaleHeaders(await next(), locale);
+    if (fromUrl && fromUrl !== cookie && context.request.method === "GET") {
+      response.headers.append(
+        "Set-Cookie",
+        await serializeLocaleCookie(fromUrl, context.url.protocol === "https:"),
+      );
+    }
+    return response;
   };
 }
