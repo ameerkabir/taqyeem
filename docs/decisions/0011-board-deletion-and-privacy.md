@@ -28,8 +28,10 @@ does not cascade fails it. `test:d1` repeats the deletion on real D1.
 - Copies people made (copied summary, print, screenshots).
 - D1 Time Travel, which keeps restorable history for a period set by the plan
   (<https://developers.cloudflare.com/d1/reference/time-travel/>).
-- Whatever Cloudflare logs. `wrangler.jsonc` has no `observability` setting, and the account's
-  setting was not checked.
+- Whatever Cloudflare logs. Workers Logs and traces are on (`wrangler.jsonc`, query strings
+  redacted) and kept for Cloudflare's default 7 days
+  (<https://developers.cloudflare.com/observability/pricing/>). They hold request headers,
+  so network addresses and user agents. Cloudflare Web Analytics is injected at the edge.
 
 ## Privacy page
 

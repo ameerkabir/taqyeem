@@ -117,7 +117,7 @@ export const en = {
   "privacy.stored.passcode":
     "For a board with a passcode, a hash of it, not the passcode itself",
   "privacy.stored.address":
-    "Your network address is used to limit how often boards are created and joined. The app does not save it with the board. After a wrong passcode, a keyed fingerprint of the address is kept for up to about an hour to limit guessing",
+    "Your network address is used to limit how often boards are created and joined. The app does not save it with the board, though Cloudflare's request logs hold it (see below). After a wrong passcode, a keyed fingerprint of the address is kept for up to about an hour to limit guessing",
   "privacy.who.heading": "Who can see a board",
   "privacy.who.link":
     "Without a passcode, anyone with the link sees the board's name, the facilitator's name, how many joined and the current step, can find out whether a particular name is already taken, and can join. With a passcode, they need it first",
@@ -131,6 +131,12 @@ export const en = {
   "privacy.account.codes": "Sign-in codes and links are stored only in scrambled form, and are deleted once used or once a newer one is stored after they expire",
   "privacy.account.sender": "Sign-in emails are sent through Cloudflare Email Service",
   "privacy.account.rights": "On the Account page you can download everything stored about you, or delete your account. Deleting it erases your email; boards and what you wrote on them stay",
+  "privacy.hosting.heading": "Hosting, logs and visit counts",
+  "privacy.hosting.host": "The service runs on Cloudflare, which stores the database and handles every request",
+  "privacy.hosting.logs":
+    "Each request is logged with its time, the page address (with query values hidden) and the request headers, which include your network address and browser details. Error messages the app writes are logged too. Cloudflare keeps these logs and traces for 7 days",
+  "privacy.hosting.analytics":
+    "Pages load Cloudflare Web Analytics to count visits and measure how fast pages load. Cloudflare says it uses no cookies or browser storage for this, and does not fingerprint visitors",
   "privacy.browser.heading": "In your browser",
   "privacy.browser.session":
     "A cookie holds a random id. Against that id the server keeps which boards you joined, and as which member, so you stay signed in. This lasts 30 days from the last time you created or joined a board; expired entries are removed later",
@@ -139,7 +145,7 @@ export const en = {
     "Your language and light or dark choice are remembered in cookies for a year; the light or dark choice is also saved in browser storage",
   "privacy.browser.drafts":
     "Text you have typed but not saved is kept by your browser for that tab, and normally goes when you close it",
-  "privacy.browser.thirdParty": "The app's pages do not load scripts, fonts or images from other sites",
+  "privacy.browser.thirdParty": "Apart from that analytics script, the app's pages do not load scripts, fonts or images from other sites",
   "privacy.delete.heading": "Deleting",
   "privacy.delete.note":
     "You can delete your own notes during the Collect step. After it, they cannot be deleted one by one",

@@ -45,6 +45,13 @@ export function PrivacyPage(handle: Handle<{ i18n: I18n }>) {
           </li>
         </ul>
 
+        <h2 mix={sectionHeadingStyle}>{t("privacy.hosting.heading")}</h2>
+        <ul>
+          <li>{t("privacy.hosting.host")}</li>
+          <li>{t("privacy.hosting.logs")}</li>
+          <li>{t("privacy.hosting.analytics")}</li>
+        </ul>
+
         <h2 mix={sectionHeadingStyle}>{t("privacy.browser.heading")}</h2>
         <ul>
           <li>{t("privacy.browser.session")}</li>
