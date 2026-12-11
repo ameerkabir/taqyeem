@@ -146,7 +146,7 @@ describe("security headers", () => {
       ).text();
       for (let [, attributes, body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
         // Data blocks are never executed; everything else must come from a file.
-        if (!attributes.includes('type="application/json"')) {
+        if (!/type="application\/(ld\+)?json"/.test(attributes)) {
           assert.equal(body.trim(), "", `${url} has an inline script`);
           assert.ok(attributes.includes('src="/'), `${url} loads a script from elsewhere`);
         }

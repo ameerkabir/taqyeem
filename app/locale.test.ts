@@ -67,7 +67,7 @@ describe("document language and direction", () => {
       let page = html(await response.text());
       assert.equal(page.lang, "en");
       assert.equal(page.dir, "ltr");
-      assert.equal(page.title, "Qul Rayak");
+      assert.match(page.title ?? "", /^Qul Rayak · /);
       assert.equal(response.headers.get("Content-Language"), "en");
     }
   });
@@ -78,7 +78,7 @@ describe("document language and direction", () => {
       let page = html(await response.text());
       assert.equal(page.lang, "ar", header);
       assert.equal(page.dir, "rtl", header);
-      assert.equal(page.title, "قول رايك", header);
+      assert.match(page.title ?? "", /^قول رايك · /, header);
       assert.equal(response.headers.get("Content-Language"), "ar");
     }
   });
@@ -89,7 +89,7 @@ describe("document language and direction", () => {
       let page = html(await response.text());
       assert.equal(page.lang, "en", header);
       assert.equal(page.dir, "ltr", header);
-      assert.equal(page.title, "Qul Rayak", header);
+      assert.match(page.title ?? "", /^Qul Rayak · /, header);
       assert.equal(response.headers.get("Content-Language"), "en");
     }
   });

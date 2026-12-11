@@ -577,6 +577,9 @@ export const en = {
   "avatar.letter-ya": "Letter ya",
   "guided.memberList": "Who has joined",
   "guided.moreMembers": "+{count} more",
+  "home.metaTitle": "Qul Rayak · Free retrospective tool for teams, in Arabic and English",
+  "home.metaDescription":
+    "Run free team retrospectives online: notes with or without names, grouping, voting and agreed actions. Works in Arabic and English. No sign-up needed for your team.",
   "preview.description": "Honest team feedback, then decisions and actions, in Arabic or English.",
   "preview.joinTitle": "Join {title} on Qul Rayak",
   "preview.joinDescription": "You are invited to share feedback. Add your notes, with or without your name.",

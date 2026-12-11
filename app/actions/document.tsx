@@ -3,6 +3,8 @@ import type { I18n } from "../middleware/locale.ts";
 import { LocaleSwitcher } from "./locale-switcher.tsx";
 import { BRAND_NAME, Logo } from "../ui/logo.tsx";
 import { routes } from "../routes.ts";
+import { LOCALES, type Locale } from "../i18n/locales.ts";
+import { LANG_PARAM } from "../middleware/locale.ts";
 
 export interface DocumentProps {
   children?: RemixNode;
@@ -18,8 +20,18 @@ export interface DocumentProps {
   preview?: { title: string; description: string };
 }
 
-// Link previews need an absolute address.
-const SOCIAL_IMAGE_URL = "https://qulrayak.com/og-image.png";
+// Link previews, canonical and hreflang links need absolute addresses.
+export const SITE_URL = "https://qulrayak.com";
+const SOCIAL_IMAGE_URL = `${SITE_URL}/og-image.png`;
+
+const OG_LOCALES: Record<Locale, string> = { ar: "ar_AR", en: "en_US" };
+
+/** English is the default at the bare path; Arabic has its own address via `?lang=ar`. */
+export function localizedUrl(pathname: string, locale: Locale): string {
+  return locale === "en"
+    ? `${SITE_URL}${pathname}`
+    : `${SITE_URL}${pathname}?${LANG_PARAM}=${locale}`;
+}
 
 // Vite serves the client entry itself in dev; the built, hashed chunk in production.
 const CLIENT_ENTRY_SRC = import.meta.env?.DEV
@@ -42,7 +54,9 @@ export const PRELOADED_FONTS: readonly string[] = [
 
 export function Document(handle: Handle<DocumentProps>) {
   return () => {
-    let { children, head, i18n } = handle.props;
+    let { children, head, i18n, indexable } = handle.props;
+    // Query strings such as ?deleted are not part of a page's address.
+    let pathname = new URL(i18n.returnTo, SITE_URL).pathname;
     let title = handle.props.title ?? i18n.t("app.name");
     let preview = handle.props.preview ?? {
       title: i18n.t("app.name"),
@@ -117,7 +131,34 @@ export function Document(handle: Handle<DocumentProps>) {
           />
           <meta name="theme-color" content="#0E5A45" />
           <meta name="description" content={preview.description} />
+          {indexable && (
+            <link
+              rel="canonical"
+              href={localizedUrl(pathname, i18n.locale)}
+              data-rmx-key="canonical"
+            />
+          )}
+          {indexable &&
+            [...LOCALES, "x-default" as const].map((hreflang) => (
+              <link
+                rel="alternate"
+                hreflang={hreflang}
+                href={localizedUrl(
+                  pathname,
+                  hreflang === "x-default" ? "en" : hreflang,
+                )}
+                data-rmx-key={`alternate:${hreflang}`}
+              />
+            ))}
           <meta property="og:type" content="website" />
+          {indexable && (
+            <meta
+              property="og:url"
+              content={localizedUrl(pathname, i18n.locale)}
+              data-rmx-key="og:url"
+            />
+          )}
+          <meta property="og:locale" content={OG_LOCALES[i18n.locale]} />
           <meta property="og:site_name" content={i18n.t("app.name")} />
           <meta property="og:title" content={preview.title} />
           <meta property="og:description" content={preview.description} />
