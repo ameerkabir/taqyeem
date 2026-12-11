@@ -717,6 +717,10 @@
     .home h1 {
       font-size: 2.2rem;
     }
+    .home .primary {
+      display: flex;
+      width: 100%;
+    }
     .home-preview .note-grid {
       grid-template-columns: 1fr;
     }
@@ -1566,17 +1570,66 @@
     .workspace {
       padding: 22px 18px 100px;
     }
+    /* Phones: title, status line, admin links, then avatars beside a one-line
+       invitation button. The inner wrapper steps aside so its parts join the grid. */
     .board-heading {
       margin-bottom: 18px;
-      display: flex;
-      align-items: start;
-      gap: 12px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0 12px;
+      min-height: 0;
+    }
+    .board-heading > div:first-child {
+      display: contents;
     }
     .board-heading h1 {
+      grid-column: 1 / -1;
       font-size: 21px;
+      line-height: 1.25;
+      margin: 0;
     }
     .board-heading p {
-      font-size: 10px;
+      grid-column: 1 / -1;
+      font-size: 12px;
+      line-height: 1.6;
+      margin: 6px 0 12px;
+    }
+    .board-heading .connection {
+      white-space: nowrap;
+    }
+    .board-heading .board-admin {
+      display: block;
+    }
+    .board-heading .board-admin-separator {
+      display: none;
+    }
+    .board-heading ul {
+      grid-column: 1;
+      grid-row: 3;
+    }
+    .board-heading .invitation-copy,
+    .board-heading .invitation {
+      grid-column: 2;
+      grid-row: 3;
+      max-width: none;
+      margin-top: 0;
+    }
+    .board-heading .invitation-button {
+      min-height: 40px;
+      padding: 8px 12px;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    /* If copying failed, the link field needs the full width. */
+    .board-heading .invitation-copy:has(.invitation-fallback) {
+      grid-column: 1 / -1;
+      grid-row: 4;
+      align-items: stretch;
+      margin-top: 12px;
+    }
+    .board-heading .invitation-fallback {
+      width: auto;
     }
     .invitation > summary {
       font-size: 10px;
