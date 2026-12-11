@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { revealPreferences } from "./preferences-menu.mjs";
 import { mkdir, writeFile } from "node:fs/promises";
 const { chromium } = await import(
   process.env.PLAYWRIGHT_MODULE ?? "playwright"
@@ -322,8 +323,10 @@ try {
     assert.ok(footer.includes("Anonymous"));
     assert.ok(!footer.includes("Facilitator"));
     assert.ok(!footer.includes("Yours"));
+    await revealPreferences(page);
     await click(page, page.locator("[name=locale][value=ar]"));
     await page.waitForFunction(() => document.documentElement.dir === "rtl");
+    await revealPreferences(page);
     await click(page, page.locator("[data-appearance=dark]"));
     await page.waitForFunction(
       () => document.documentElement.dataset.theme === "dark",

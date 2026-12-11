@@ -226,7 +226,9 @@
     }
   }
   @media print {
-    .board-heading .connection {
+    /* Live state and facilitator settings links mean nothing on paper. */
+    .board-heading .connection,
+    .board-heading .board-admin {
       display: none !important;
     }
   }

@@ -81,8 +81,9 @@ try {
       .repeat(15)
       .slice(0, 500),
   }));
+  // Only the categories added above: the classic set has grown to four.
   let commands = cats
-    .slice(3)
+    .slice(data.categories.length)
     .map(
       (c) =>
         `INSERT INTO categories(id,board_id,label,position,tone) VALUES (${quote(c.id)},${quote(id)},${quote(c.label)},${c.position},${c.tone});`,
@@ -241,13 +242,22 @@ try {
               );
             }
             if (stage === "collect") {
-              await page
-                .locator("[data-view=category]")
-                .selectOption(cats[7].id);
-              assert.equal(
-                await page.locator(".lane[data-active=true] h3").count(),
-                1,
-              );
+              // Phones pick one lane from a select; wider screens show every lane.
+              const picker = page.locator("[data-view=category]");
+              if (await picker.isVisible()) {
+                await picker.selectOption(cats[7].id);
+                assert.equal(
+                  await page.locator(".lane[data-active=true] h3").count(),
+                  1,
+                );
+              } else {
+                assert.ok(
+                  await page
+                    .locator(`.lane[data-category-id="${cats[7].id}"] h3`)
+                    .isVisible(),
+                  `Category eight has a lane: ${language}/${theme}/${role}/${width}`,
+                );
+              }
             }
             if (stage === "actions") {
               await page

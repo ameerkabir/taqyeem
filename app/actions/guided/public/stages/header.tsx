@@ -22,7 +22,7 @@ export function boardHeading(v: WorkspaceView) {
             {t(`guided.connection.${v.connection}`)}
           </span>
           {v.facilitator && (
-            <>
+            <span class="board-admin">
               {" · "}
               <a href={routes.passcodeSettings.index.href({ boardId: data.board.id })}>
                 {t("passcode.settings.link")}
@@ -31,7 +31,7 @@ export function boardHeading(v: WorkspaceView) {
               <a href={routes.deleteBoard.index.href({ boardId: data.board.id })}>
                 {t("delete.link")}
               </a>
-            </>
+            </span>
           )}
         </p>
         <MemberAvatars

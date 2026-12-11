@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { revealPreferences } from "./preferences-menu.mjs";
 const { chromium } = await import(
   process.env.PLAYWRIGHT_MODULE ?? "playwright"
 );
@@ -75,8 +76,10 @@ try {
     Object.values(record.decisions)[0],
     "A decision posted through a native form",
   );
+  await revealPreferences(page);
   await nativeClick(page.locator("button[name=appearance][value=dark]"));
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
+  await revealPreferences(page);
   await nativeClick(page.locator("button[name=locale][value=ar]"));
   assert.equal(await page.locator("html").getAttribute("dir"), "rtl");
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");

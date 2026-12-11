@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { revealPreferences } from "./preferences-menu.mjs";
 const { chromium } = await import(
   process.env.PLAYWRIGHT_MODULE ?? "playwright"
 );
@@ -29,6 +30,7 @@ try {
   await page.locator("textarea").fill("Standalone draft\nwith newline");
   await page.locator("input[name=isAnonymous]").check();
   let submission = await page.locator("[name=submissionId]").inputValue();
+  await revealPreferences(page);
   await page.locator("button[name=locale][value=ar]").click();
   await page.waitForFunction(() => document.documentElement.dir === "rtl");
   await wait();
@@ -48,6 +50,7 @@ try {
     card = state.cards[0];
   await page.goto(base + path + "/cards/" + card.id + "/edit");
   await page.locator("textarea").fill("Owned draft after a preference change");
+  await revealPreferences(page);
   await page.locator("button[name=locale][value=en]").click();
   await page.waitForFunction(() => document.documentElement.dir === "ltr");
   await wait();
