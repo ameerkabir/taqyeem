@@ -38,4 +38,10 @@
     "APP_URL": "https://qulrayak.com",
     "EMAIL_FROM": "sign-in@qulrayak.com",
   },
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+    },
+  },
 }
