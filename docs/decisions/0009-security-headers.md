@@ -10,6 +10,10 @@ Static files are served without the Worker and get `nosniff` and the referrer po
 - `default-src 'none'`, then only what the app loads, all from its own origin.
 - `script-src 'self'`: no inline scripts and no `eval`. The hydration data is a JSON block,
   which is never executed.
+  The one outside file is Cloudflare Web Analytics' `beacon.min.js`, named by its full URL.
+  Cloudflare injects it at the edge (automatic setup); without it the policy blocked every
+  visit from being counted. It reports to `/cdn-cgi/rum` on this host, so `connect-src 'self'`
+  covers it.
 - `style-src` keeps `'unsafe-inline'`: Remix `css()` renders `<style>` elements and offers no
   nonce. Rewriting the streamed HTML to add one was rejected as fragile for a small gain,
   because user text is always escaped. `style-src-attr 'none'` blocks `style=` attributes.

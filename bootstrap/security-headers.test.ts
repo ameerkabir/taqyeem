@@ -5,7 +5,7 @@ import worker from "../server.ts";
 import { createAppRouter } from "../app/router.ts";
 import { testDatabase } from "../app/test/dependencies.ts";
 import { countingLimiter } from "../app/test/rate-limits.ts";
-import { HSTS, withSecurityHeaders } from "./security-headers.ts";
+import { ANALYTICS_BEACON, HSTS, withSecurityHeaders } from "./security-headers.ts";
 
 const env = {
   APP_ENV: "test",
@@ -42,7 +42,8 @@ function directives(response: Response) {
 function assertProtected(response: Response) {
   let policy = directives(response);
   assert.equal(policy.get("default-src"), "'none'");
-  assert.equal(policy.get("script-src"), "'self'");
+  // Only the app's own files and the exact Cloudflare Web Analytics beacon file.
+  assert.equal(policy.get("script-src"), `'self' ${ANALYTICS_BEACON}`);
   assert.equal(policy.get("frame-ancestors"), "'none'");
   assert.equal(policy.get("style-src-attr"), "'none'");
   assert.equal(policy.get("form-action"), "'self'");
