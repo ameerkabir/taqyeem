@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { revealPreferences } from "./preferences-menu.mjs";
 import { mkdir, writeFile } from "node:fs/promises";
 const { chromium } = await import(
   process.env.PLAYWRIGHT_MODULE ?? "playwright"
@@ -27,14 +28,20 @@ try {
         page = await context.newPage();
       activePage = page;
       page.on("pageerror", (error) => errors.push(error.message));
-      const created = await page.request.post(base + "/boards/new", {
-        maxRedirects: 0,
-        headers: { "Accept-Language": "en" },
-        form: {
-          title: "Release review — meeting summary",
-          organiserDisplayName: "Facilitator",
-        },
-      });
+      // Eight boards exceed CREATE_BOARD_LIMIT (5 a minute); wait out the window.
+      let created;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        created = await page.request.post(base + "/boards/new", {
+          maxRedirects: 0,
+          headers: { "Accept-Language": "en" },
+          form: {
+            title: "Release review — meeting summary",
+            organiserDisplayName: "Facilitator",
+          },
+        });
+        if (created.status() !== 429) break;
+        await new Promise((resolve) => setTimeout(resolve, 61_000));
+      }
       assert.equal(created.status(), 303);
       const path = created.headers().location;
       const read = async () =>
@@ -265,10 +272,12 @@ try {
         }
       }
       if (count === 3) {
+        await revealPreferences(page);
         await click(page.locator("[name=locale][value=ar]"));
         await page.waitForFunction(
           () => document.documentElement.dir === "rtl",
         );
+        await revealPreferences(page);
         await click(page.locator("[data-appearance=dark]"));
         await page.waitForFunction(
           () => document.documentElement.dataset.theme === "dark",

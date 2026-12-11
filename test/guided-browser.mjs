@@ -1,6 +1,7 @@
 // Run against the local Worker after local migrations. No production endpoint is used.
 // Set PLAYWRIGHT_MODULE to an already installed Playwright index.mjs if it is not local.
 import assert from "node:assert/strict";
+import { revealPreferences } from "./preferences-menu.mjs";
 import { mkdir, writeFile } from "node:fs/promises";
 const { chromium } = await import(
   process.env.PLAYWRIGHT_MODULE ?? "playwright"
@@ -145,6 +146,7 @@ try {
     .locator("dialog button")
     .filter({ hasText: "Close; keep draft" })
     .click();
+  await revealPreferences(member);
   await member.locator("[data-appearance=dark]").click();
   await member.locator('.lane[data-active="true"] .add-note').click();
   assert.equal(
@@ -159,6 +161,7 @@ try {
     .locator("dialog button")
     .filter({ hasText: "Close; keep draft" })
     .click();
+  await revealPreferences(member);
   await member.locator("button[name=locale][value=ar]").click();
   await member.waitForFunction(() => document.documentElement.dir === "rtl");
   await member.locator('.lane[data-active="true"] .add-note').click();

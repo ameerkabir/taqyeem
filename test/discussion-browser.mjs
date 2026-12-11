@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { revealPreferences } from "./preferences-menu.mjs";
 import { mkdir, writeFile } from "node:fs/promises";
 const { chromium } = await import(
   process.env.PLAYWRIGHT_MODULE ?? "playwright"
@@ -275,8 +276,10 @@ try {
         path: output + "/discuss-private-phone.png",
         fullPage: true,
       });
+      await revealPreferences(owner);
       await owner.locator("[name=locale][value=ar]").click();
       await owner.waitForFunction(() => document.documentElement.dir === "rtl");
+      await revealPreferences(owner);
       await owner.locator("[data-appearance=dark]").click();
       for (const [editor, text, marker] of [
         [decision, "Decision draft keeps its intended topic", "decision-kept"],
@@ -333,7 +336,9 @@ try {
         await owner.locator(".discussion-subject[data-following=true]").count(),
         1,
       );
+      await revealPreferences(owner);
       await click(owner, owner.locator("[name=locale][value=ar]"));
+      await revealPreferences(owner);
       await click(owner, owner.locator("[data-appearance=dark]"));
       checks.push(
         "Native forms show the current discussion and full feedback, distinguish private browsing, target decisions/actions to the viewed topic, and return to the shared view after changing it",

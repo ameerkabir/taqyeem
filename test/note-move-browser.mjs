@@ -21,7 +21,9 @@ try {
     const context = await browser.newContext({
       javaScriptEnabled: enhanced,
       locale: "en-GB",
-      viewport: { width: enhanced ? 1440 : 390, height: 1000 },
+      // Tall enough that the dragged note and its target lane are both on screen: a
+      // synthetic HTML drag does not survive scrolling between them.
+      viewport: { width: enhanced ? 1440 : 390, height: enhanced ? 1400 : 1000 },
     });
     const owner = await context.newPage();
     active = owner;

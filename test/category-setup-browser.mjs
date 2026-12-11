@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { revealPreferences } from "./preferences-menu.mjs";
 import { mkdir, writeFile } from "node:fs/promises";
 const { chromium } = await import(
   process.env.PLAYWRIGHT_MODULE ?? "playwright"
@@ -48,7 +49,9 @@ try {
   await page
     .locator("[name=labels]")
     .fill("Keep doing\nChange\nTry next\nAppreciation");
+  await revealPreferences(page);
   await page.locator("[data-appearance=dark]").click();
+  await revealPreferences(page);
   await page.locator("[name=locale][value=ar]").click();
   await page.waitForFunction(() => document.documentElement.dir === "rtl");
   assert.equal(
@@ -141,8 +144,10 @@ try {
     "Custom choice and labels survive appearance/language changes; note posts to the confirmed categories",
     "A pre-setup tab draft stays closed during setup, retains text/anonymity, and recovers a valid custom category",
   );
+  await revealPreferences(page);
   await page.locator("[name=locale][value=en]").click();
   await page.waitForFunction(() => document.documentElement.dir === "ltr");
+  await revealPreferences(page);
   await page.locator("[data-appearance=light]").click();
   path = await create("Classic retrospective");
   await page.locator(".category-setup button.primary").click();
