@@ -1,6 +1,9 @@
 /** Also in public/_headers for static files; keep the two in step. */
 export const HSTS = "max-age=31536000";
 
+/** Cloudflare Web Analytics, injected by the edge (automatic setup), not by the app. */
+export const ANALYTICS_BEACON = "https://static.cloudflareinsights.com/beacon.min.js";
+
 /**
  * Headers for every response the Worker generates, including errors and rejections. Static
  * files are served without the Worker; public/_headers covers those.
@@ -23,7 +26,9 @@ export function withSecurityHeaders(request: Request, response: Response): Respo
     "Content-Security-Policy",
     [
       "default-src 'none'",
-      "script-src 'self'",
+      // Cloudflare Web Analytics: the edge injects this beacon into HTML pages, and it reports
+      // to /cdn-cgi/rum on this host, which connect-src 'self' already covers.
+      `script-src 'self' ${ANALYTICS_BEACON}`,
       // Remix's css() writes <style> elements with no nonce. Style attributes stay blocked.
       "style-src 'self' 'unsafe-inline'",
       "style-src-attr 'none'",
