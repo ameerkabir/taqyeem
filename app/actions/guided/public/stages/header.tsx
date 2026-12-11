@@ -22,8 +22,9 @@ export function boardHeading(v: WorkspaceView) {
             {t(`guided.connection.${v.connection}`)}
           </span>
           {v.facilitator && (
-            <>
-              {" · "}
+            // Its own line on phones, so the separators never dangle at a wrap.
+            <span class="board-admin">
+              <span class="board-admin-separator">{" · "}</span>
               <a href={routes.passcodeSettings.index.href({ boardId: data.board.id })}>
                 {t("passcode.settings.link")}
               </a>
@@ -31,7 +32,7 @@ export function boardHeading(v: WorkspaceView) {
               <a href={routes.deleteBoard.index.href({ boardId: data.board.id })}>
                 {t("delete.link")}
               </a>
-            </>
+            </span>
           )}
         </p>
         <MemberAvatars
